@@ -1,0 +1,93 @@
+/* -------------------------------------------------------------------------- */
+/* Tokens de la guía de estilos JNJ (Intranet / SICON-DSN)                     */
+/* Fuse marca el modo oscuro con la clase .scheme-dark en <html>.             */
+/* -------------------------------------------------------------------------- */
+:root {
+  --jnj-fondo: #e9ecf3;
+  --jnj-superficie: #ffffff;
+  --jnj-superficie-2: #f7f7f7;
+  --jnj-borde: #e4e4e4;
+  --jnj-texto: #333333;
+  --jnj-titulo: #555555;
+  --jnj-texto-2: #5f6b77;
+  --jnj-menu-texto: #485a6a;
+  --jnj-menu-icono: #a7bdcd;
+  --jnj-menu-hover: #f2f6f9;
+  --jnj-menu-activo: #e8f1fa;
+  --jnj-divisor: #4d7699;
+  --jnj-azul: #3598dc;
+  --jnj-azul-hover: #217ebd;
+  --jnj-azul-oscuro: #20496c;
+  --jnj-enlace: #2a78b8;
+  --jnj-migas: #5b9bd1;
+  --jnj-sombra: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --jnj-portlet: #20496c;
+  --jnj-portlet-borde: #3b6487;
+  --jnj-pie-fondo: #dde2ea;
+  --jnj-pie-borde: #f1f3f7;
+  --jnj-pie-texto: #5c6773;
+  --jnj-tabla-cabecera: #d9edf7;
+  --jnj-tabla-borde: #bce8f1;
+  --jnj-campo-borde: #e5e5e5;
+  --jnj-avatar: #20496c;
+  --jnj-alerta: #b42318;
+  --jnj-exito-texto: #1d7a3a;
+  --jnj-error-texto: #b8323a;
+
+  --jnj-alto-cabecera: 75px;
+  --jnj-ancho-menu: 235px;
+  --jnj-alto-pie: 36px;
+  --jnj-espacio: 20px;
+}
+
+.scheme-dark {
+  --jnj-fondo: #14181e;
+  --jnj-superficie: #1d232b;
+  --jnj-superficie-2: #232a33;
+  --jnj-borde: #2f3843;
+  --jnj-texto: #dde3ea;
+  --jnj-titulo: #b9c3cf;
+  --jnj-texto-2: #a3aebb;
+  --jnj-menu-texto: #c3cfdb;
+  --jnj-menu-icono: #6f8aa3;
+  --jnj-menu-hover: #242c36;
+  --jnj-menu-activo: #22364a;
+  --jnj-azul: #4aa6e6;
+  --jnj-azul-hover: #6bb7ec;
+  --jnj-azul-oscuro: #9cc3e6;
+  --jnj-enlace: #7fb3e0;
+  --jnj-migas: #7fb3e0;
+  --jnj-sombra: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --jnj-portlet-borde: #2f4f6b;
+  --jnj-pie-fondo: #10141a;
+  --jnj-pie-borde: #252d37;
+  --jnj-pie-texto: #8d99a6;
+  --jnj-tabla-cabecera: #1f3347;
+  --jnj-tabla-borde: #2b4660;
+  --jnj-campo-borde: #3a4552;
+  --jnj-avatar: #2f5b82;
+  --jnj-alerta: #f97066;
+  --jnj-exito-texto: #5cc77e;
+  --jnj-error-texto: #f07b82;
+}
+
+/* Utilidades de Tailwind sobre los tokens: bg-jnj-azul, text-jnj-titulo, border-jnj-borde... */
+@theme inline {
+  --color-jnj-fondo: var(--jnj-fondo);
+  --color-jnj-superficie: var(--jnj-superficie);
+  --color-jnj-superficie-2: var(--jnj-superficie-2);
+  --color-jnj-borde: var(--jnj-borde);
+  --color-jnj-texto: var(--jnj-texto);
+  --color-jnj-titulo: var(--jnj-titulo);
+  --color-jnj-texto-2: var(--jnj-texto-2);
+  --color-jnj-azul: var(--jnj-azul);
+  --color-jnj-azul-hover: var(--jnj-azul-hover);
+  --color-jnj-azul-oscuro: var(--jnj-azul-oscuro);
+  --color-jnj-enlace: var(--jnj-enlace);
+  --color-jnj-portlet: var(--jnj-portlet);
+  --color-jnj-tabla-cabecera: var(--jnj-tabla-cabecera);
+  --color-jnj-tabla-borde: var(--jnj-tabla-borde);
+  --color-jnj-alerta: var(--jnj-alerta);
+  --color-jnj-exito: var(--jnj-exito-texto);
+  --color-jnj-error: var(--jnj-error-texto);
+}

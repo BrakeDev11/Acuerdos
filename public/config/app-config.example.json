@@ -1,0 +1,11 @@
+{
+  "apiUrl": "/acuerdos-cpsn-api/api/v1",
+  "keycloak": {
+    "url": "http://<host-keycloak>/auth",
+    "realm": "jnj-sn",
+    "clientId": "sn-frontend"
+  },
+  "pkce": true,
+  "sessionTimeoutMinutes": 30,
+  "maxPdfSizeBytes": 2097152
+}

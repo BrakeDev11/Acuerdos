@@ -1,0 +1,59 @@
+/* -------------------------------------------------------------------------- */
+/* Tokens de Angular Material con la guía de estilos JNJ.                     */
+/* Va fuera de @layer y después de components/material.css porque Fuse define */
+/* estos tokens sobre #fuse sin capa; si no, los de Fuse prevalecen.          */
+/* -------------------------------------------------------------------------- */
+#fuse {
+  /* Menú lateral: 235 px, superficie blanca (M3 trae 360 px por defecto) */
+  --mat-sidenav-container-width: var(--jnj-ancho-menu);
+  --mat-sidenav-container-background-color: var(--jnj-fondo);
+  --mat-sidenav-sidenav-background-color: var(--jnj-superficie);
+  --mat-sidenav-content-background-color: var(--jnj-fondo);
+  --mat-sidenav-container-text-color: var(--jnj-texto);
+
+  .jnj-menu.mat-drawer {
+    border-right: 3px solid var(--jnj-divisor);
+  }
+
+  /* Paginador sobre el panel blanco */
+  --mat-paginator-container-background-color: transparent;
+
+  /* Tablas: cabecera celeste de la Intranet (guía §6) */
+  --mat-table-row-item-outline-color: var(--jnj-borde);
+
+  .jnj-tabla {
+    width: 100%;
+    min-width: 960px;
+
+    .mat-mdc-header-row {
+      background-color: var(--jnj-tabla-cabecera);
+    }
+
+    .mat-mdc-header-cell {
+      border-top: 1px solid var(--jnj-tabla-borde);
+      border-bottom: 1px solid var(--jnj-tabla-borde);
+      color: var(--jnj-titulo);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .mat-mdc-cell {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+      vertical-align: top;
+    }
+
+    .mat-mdc-row:hover {
+      background-color: var(--jnj-menu-hover);
+    }
+  }
+
+  /* Panel lateral de trazabilidad (diálogo anclado a la derecha) */
+  .jnj-drawer .mat-mdc-dialog-surface {
+    border-radius: 0;
+  }
+
+  .jnj-drawer .mat-mdc-dialog-container {
+    --mat-dialog-container-shape: 0;
+  }
+}

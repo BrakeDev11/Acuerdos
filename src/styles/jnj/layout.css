@@ -1,0 +1,227 @@
+/* -------------------------------------------------------------------------- */
+/* Estructura y componentes base de la Intranet JNJ (guía de estilos §5 y §6)   */
+/* -------------------------------------------------------------------------- */
+@layer components {
+  /* Cabecera fija */
+  .jnj-cabecera {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    height: var(--jnj-alto-cabecera);
+    padding: 0 var(--jnj-espacio) 0 0.5rem;
+    background-color: var(--jnj-superficie);
+    box-shadow: var(--jnj-sombra);
+  }
+
+  .jnj-marca-icono {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 4px;
+    background-color: var(--jnj-azul-oscuro);
+    color: #fff;
+  }
+
+  .scheme-dark .jnj-marca-icono {
+    background-color: var(--jnj-portlet);
+  }
+
+  .jnj-marca-sistema {
+    color: var(--jnj-azul-oscuro);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .jnj-marca-entidad,
+  .jnj-migas {
+    color: var(--jnj-texto-2);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .jnj-migas {
+    color: var(--jnj-migas);
+  }
+
+  /* Usuario */
+  .jnj-usuario {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    max-width: 22rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .jnj-usuario:hover {
+    background-color: var(--jnj-menu-hover);
+  }
+
+  .jnj-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background-color: var(--jnj-avatar);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .jnj-usuario-nombre {
+    color: var(--jnj-texto);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .jnj-usuario-area {
+    color: var(--jnj-texto-2);
+    font-size: 0.75rem;
+  }
+
+  /* Menú lateral y contenido (colores y ancho del cajón: material-overrides.css) */
+
+  .jnj-menu-seccion {
+    padding: 1rem 1rem 0.5rem;
+    color: var(--jnj-texto-2);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .jnj-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 1rem 0.625rem 13px;
+    border-left: 3px solid transparent;
+    color: var(--jnj-menu-texto);
+    font-size: 0.8125rem;
+  }
+
+  .jnj-menu-item:hover {
+    background-color: var(--jnj-menu-hover);
+  }
+
+  .jnj-menu-icono {
+    color: var(--jnj-menu-icono);
+  }
+
+  .jnj-menu-item-activo {
+    border-left-color: var(--jnj-azul);
+    background-color: var(--jnj-menu-activo);
+    color: var(--jnj-azul-oscuro);
+    font-weight: 600;
+  }
+
+  .jnj-menu-item-activo .jnj-menu-icono {
+    color: var(--jnj-azul);
+  }
+
+  .jnj-contenido {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: var(--jnj-espacio) clamp(20px, 3.5vw, 64px);
+  }
+
+  /* Pie */
+  .jnj-pie {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--jnj-alto-pie);
+    padding: 0 var(--jnj-espacio);
+    border-top: 1px solid var(--jnj-pie-borde);
+    background-color: var(--jnj-pie-fondo);
+    color: var(--jnj-pie-texto);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* Páginas */
+  .jnj-pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--jnj-espacio);
+  }
+
+  .jnj-titulo-pagina {
+    color: var(--jnj-titulo);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .jnj-texto-secundario {
+    color: var(--jnj-texto-2);
+  }
+
+  .jnj-icono-alerta {
+    color: var(--jnj-alerta);
+  }
+
+  /* Panel (portlet) */
+  .jnj-panel {
+    padding: 12px 20px 15px;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 4px;
+    background-color: var(--jnj-superficie);
+    box-shadow: var(--jnj-sombra);
+  }
+
+  /* Avisos (MatSnackBar) */
+  .jnj-aviso-exito {
+    --mat-snack-bar-container-color: #1d7a3a;
+    --mat-snack-bar-supporting-text-color: #fff;
+    --mat-snack-bar-button-color: #fff;
+  }
+
+  .jnj-aviso-error {
+    --mat-snack-bar-container-color: #b42318;
+    --mat-snack-bar-supporting-text-color: #fff;
+    --mat-snack-bar-button-color: #fff;
+  }
+
+  .jnj-aviso-info {
+    --mat-snack-bar-container-color: #20496c;
+    --mat-snack-bar-supporting-text-color: #fff;
+    --mat-snack-bar-button-color: #fff;
+  }
+
+  /* Error de arranque (se pinta sin Angular) */
+  .jnj-error-arranque {
+    max-width: 40rem;
+    margin: 15vh auto 0;
+    padding: 2rem;
+    border: 1px solid var(--jnj-borde);
+    border-top: 3px solid var(--jnj-alerta);
+    border-radius: 4px;
+    background-color: var(--jnj-superficie);
+    color: var(--jnj-texto);
+  }
+
+  .jnj-error-arranque h1 {
+    margin-bottom: 0.75rem;
+    color: var(--jnj-titulo);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .jnj-error-arranque code {
+    display: block;
+    margin-top: 1rem;
+    color: var(--jnj-texto-2);
+    font-size: 0.75rem;
+  }
+}
