@@ -1,32 +1,35 @@
-/** Error de un campo del formulario devuelto por la API. */
+/** Error de un campo del formulario devuelto por la API (`errors[]`). */
 export type ApiFieldError = {
-  /** Ruta del campo igual que en el JSON enviado, p. ej. `puntos[0].materiaId`. */
-  campo: string;
-  mensaje: string;
+  /** Ruta del campo igual que en el JSON enviado, p. ej. `points[0].topicId`. */
+  field: string;
+  message: string;
 };
 
-/** Códigos funcionales de error acordados con el backend. */
-export type ApiErrorCodigo =
-  | 'VALIDACION'
-  | 'NO_ENCONTRADO'
-  | 'DUPLICADO'
-  | 'TIENE_DEPENDENCIAS'
-  | 'CONFLICTO_CONCURRENCIA'
-  | 'REGLA_NEGOCIO'
-  | 'ARCHIVO_INVALIDO'
-  | 'ARCHIVO_GRANDE'
-  | 'SIN_PERMISO'
-  | 'ERROR_INTERNO'
-  | 'SIN_CONEXION'
-  | 'DESCONOCIDO';
+/** Códigos funcionales de error del backend (`ErrorResponseDto.code`, documento v1.3 §4.6). */
+export type ApiErrorCode =
+  | 'VALIDATION'
+  | 'UNAUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'METHOD_NOT_ALLOWED'
+  | 'DUPLICATE'
+  | 'HAS_DEPENDENCIES'
+  | 'CONCURRENCY_CONFLICT'
+  | 'FILE_TOO_LARGE'
+  | 'INVALID_FILE'
+  | 'BUSINESS_RULE'
+  | 'INTERNAL_ERROR'
+  | 'EXTERNAL_SERVICE'
+  /** Generados en el frontend: sin respuesta del servidor o formato desconocido. */
+  | 'NO_CONNECTION'
+  | 'UNKNOWN';
 
-/** Error normalizado que reciben los componentes, sin importar el formato de origen. */
+/** Error normalizado que reciben los componentes. */
 export type ApiError = {
   status: number;
-  codigo: ApiErrorCodigo | string;
-  titulo: string;
-  /** Mensaje para el usuario, en español. */
-  detalle: string;
+  code: ApiErrorCode | string;
+  /** Mensaje para el usuario, en español (`userMessage`). */
+  userMessage: string;
   traceId: string | null;
-  errores: ApiFieldError[];
+  errors: ApiFieldError[];
 };

@@ -1,21 +1,21 @@
 /** Roles de aplicación definidos en Keycloak para el módulo (prefijo ACUERDOS_). */
-export type RolAcuerdos = 'ACUERDOS_LECTOR' | 'ACUERDOS_REGISTRADOR' | 'ACUERDOS_ADMIN';
+export type ModuleRole = 'ACUERDOS_LECTOR' | 'ACUERDOS_REGISTRADOR' | 'ACUERDOS_ADMIN';
 
 /** Permisos de interfaz calculados por el backend a partir de los roles. */
-export type PermisosUsuario = {
-  puedeRegistrar: boolean;
-  puedeEliminarConDependencias: boolean;
-  puedeAdministrar: boolean;
+export type Permissions = {
+  canRegister: boolean;
+  canForceDelete: boolean;
+  canAdminister: boolean;
 };
 
 /** Nombre de un permiso, para la directiva `*jnjIfPermission`. */
-export type Permiso = keyof PermisosUsuario;
+export type Permission = keyof Permissions;
 
-/** Respuesta de `GET /me`. */
-export type UsuarioSesion = {
+/** Respuesta de `GET /me` (`UserDto`). */
+export type CurrentUser = {
   username: string;
-  nombre: string;
+  name: string;
   area: string | null;
-  roles: RolAcuerdos[];
-  permisos: PermisosUsuario;
+  roles: ModuleRole[];
+  permissions: Permissions;
 };

@@ -1,105 +1,104 @@
-import type { TrazaResumen } from './traza.model';
-import { Archivo } from './archivo.model';
-import { EstadoEtapa } from './seguimiento.model';
+import { FileInfo } from './archivo.model';
+import { Stage, TracePoint } from './seguimiento.model';
 
-/** Filtro de avance de la bandeja de documentos. */
-export type AvanceDocumento = 'TODOS' | 'PENDIENTES' | 'CERRADOS';
+/** Tipo de documento DSN o de remisión (catálogo `documentTypes`). */
+export type DocumentType = 'REPORT' | 'OFFICIAL_LETTER' | 'OTHER';
 
-/** Parámetros de `GET /documentos`; los vacíos no se envían. */
-export type DocumentosFiltros = {
-  periodo: number | null;
-  avance: AvanceDocumento;
+/** Filtro de avance de la bandeja de documentos (`progress`). */
+export type DocumentProgress = 'ALL' | 'PENDING' | 'CLOSED';
+
+/** Parámetros de `GET /documents`; los vacíos no se envían. */
+export type DocumentFilters = {
+  period: number | null;
+  progress: DocumentProgress;
   q: string;
 };
 
-/** Fila de la bandeja `GET /documentos` (vista `v_documento_avance`) con sus puntos. */
-export type DocumentoBandeja = {
-  documentoId: number;
-  tipoDocumento: TipoDocumento;
+/** Fila de la bandeja `GET /documents` (`DocumentProgressDto`) con sus puntos. */
+export type DocumentProgressRow = {
+  documentId: string;
+  documentType: DocumentType;
   /** Número con prefijo, p. ej. "INFORME N° 026-2026-DSN/JNJ". */
-  documentoNumero: string;
-  documentoFecha: string;
-  periodo: number;
-  convocatoria: string | null;
-  asunto: string;
-  archivoId: number | null;
+  documentNumber: string;
+  documentDate: string;
+  period: number;
+  call: string | null;
+  subject: string;
+  fileId: string | null;
+  totalPoints: number;
+  cpsnVotedPoints: number;
+  plenaryRequiredPoints: number;
+  plenaryReviewedPoints: number;
   /** Todos los puntos llegaron a su etapa final. */
-  cerrado: boolean;
-  conPuntosPendientes: boolean;
-  totalPuntos: number;
-  puntosVotadosCpsn: number;
-  puntosRequierenPleno: number;
-  puntosVistosPleno: number;
-  /** Mismo formato que el `resumen` de la traza de cada punto. */
-  puntos: TrazaResumen[];
+  closed: boolean;
+  hasPendingPoints: boolean;
+  points: TracePoint[];
 };
 
-/** Tipo de documento DSN. */
-export type TipoDocumento = 'INFORME' | 'OFICIO' | 'OTROS';
-
-/** Punto de un documento, tal como lo devuelve el detalle del documento. */
-export type PuntoDetalle = {
-  id: number;
-  documentoId: number;
-  nroOrden: number;
+/** Punto de un documento (`PointDto`). */
+export type Point = {
+  id: string;
+  documentId: string;
+  order: number;
   /** "Punto Único" o "Punto i de n". */
-  etiquetaPunto: string;
-  materiaId: number;
-  materia: string;
-  descripcion: string;
-  observaciones: string | null;
-  estadoEtapa: EstadoEtapa;
-  estadoDetalle: string;
-  creadoPor: string;
-  creadoEn: string;
-  modificadoEn: string | null;
+  pointLabel: string;
+  topicId: string;
+  topic: string;
+  description: string;
+  observations: string | null;
+  stage: Stage;
+  statusDetail: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string | null;
 };
 
-/** Punto enviado al crear o editar un documento; sin `id` es un punto nuevo. */
-export type PuntoRequest = {
-  id?: number;
-  materiaId: number;
-  descripcion: string;
+/** Punto enviado al crear o editar un documento (`PointRequestDto`); sin `id` es nuevo. */
+export type PointRequest = {
+  id: string | null;
+  topicId: string;
+  description: string;
+  observations: string | null;
+  updatedAt?: string | null;
 };
 
 /**
- * Cuerpo de `POST /documentos` y `PUT /documentos/{id}` (especificación §6.6).
+ * Cuerpo de `POST /documents` y `PUT /documents/{id}` (`DocumentRequestDto`).
  *
- * En el PUT los puntos que no se envían se retiran y el backend renumera `nro_orden` según el
- * orden de la lista.
+ * En el PUT los puntos que no se envían se retiran y el backend renumera según el orden de la lista.
  */
-export type DocumentoRequest = {
-  tipoDocumento: TipoDocumento;
+export type DocumentRequest = {
+  documentType: DocumentType;
   /** Sin prefijo, p. ej. "015-2026-DSN/JNJ". */
-  numero: string;
-  fechaEmision: string;
-  convocatoria?: string;
-  referencia?: string;
-  asunto: string;
-  archivoId?: number;
-  puntos: PuntoRequest[];
-  /** Solo en el PUT: el `modificadoEn` leído, para detectar ediciones simultáneas. */
-  modificadoEn?: string;
+  number: string;
+  issueDate: string;
+  call: string | null;
+  reference: string | null;
+  subject: string;
+  fileId: string | null;
+  points: PointRequest[];
+  /** El `updatedAt` leído (o `null` si nunca se editó), para detectar ediciones simultáneas. */
+  updatedAt: string | null;
 };
 
-/** Documento DSN con sus puntos (`GET /documentos/{id}` y `traza.documento`). */
-export type DocumentoDetalle = {
-  id: number;
-  tipoDocumento: TipoDocumento;
+/** Documento DSN con sus puntos (`DocumentDto`: `GET /documents/{id}` y `trace.document`). */
+export type DocumentDetail = {
+  id: string;
+  documentType: DocumentType;
   /** Número sin prefijo, p. ej. "015-2026-DSN/JNJ". */
-  numero: string;
+  number: string;
   /** Número con prefijo, p. ej. "INFORME N° 015-2026-DSN/JNJ". */
-  numeroCompleto: string;
-  fechaEmision: string;
-  periodo: number;
-  convocatoria: string | null;
-  referencia: string | null;
-  asunto: string;
-  archivo: Archivo | null;
-  puntos: PuntoDetalle[];
-  creadoPor: string;
-  creadoEn: string;
-  modificadoPor: string | null;
+  fullNumber: string;
+  issueDate: string;
+  period: number;
+  call: string | null;
+  reference: string | null;
+  subject: string;
+  file: FileInfo | null;
+  points: Point[];
+  createdBy: string;
+  createdAt: string;
+  updatedBy: string | null;
   /** Se reenvía en los PUT para el control de concurrencia. */
-  modificadoEn: string | null;
+  updatedAt: string | null;
 };

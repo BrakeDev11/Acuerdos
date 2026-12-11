@@ -7,8 +7,9 @@ import { AuthService } from '@/app/core/auth/auth.service';
 import { Scheme, Theming } from '@/app/core/theming';
 
 /**
- * Usuario de la cabecera: nombre y área vienen de `GET /me`. "Cambiar contraseña" y
- * "Cerrar sesión" los resuelve Keycloak.
+ * Usuario de la cabecera: nombre y área vienen de `GET /me`, y el menú ofrece la apariencia
+ * (claro u oscuro). "Cambiar contraseña" y "Cerrar sesión" están solo en el pie del menú
+ * lateral, como en el prototipo aprobado.
  */
 @Component({
   selector: 'jnj-user-menu',
@@ -21,21 +22,21 @@ import { Scheme, Theming } from '@/app/core/theming';
       [matMenuTriggerFor]="menuUsuario"
       aria-label="Opciones del usuario"
     >
-      <span
-        class="jnj-avatar"
-        aria-hidden="true"
-        >{{ auth.iniciales() }}</span
-      >
-      <span class="hidden min-w-0 flex-col text-left md:flex">
-        <span class="jnj-usuario-nombre truncate">{{ auth.usuario()?.nombre }}</span>
+      <span class="hidden min-w-0 flex-col text-right md:flex">
+        <span class="jnj-usuario-nombre truncate">{{ auth.usuario()?.name }}</span>
         @if (auth.usuario()?.area; as area) {
           <span class="jnj-usuario-area truncate">{{ area }}</span>
         }
       </span>
-      <mat-icon
-        class="size-4"
-        svgIcon="chevron-down"
-      />
+      <span
+        class="jnj-avatar"
+        aria-hidden="true"
+      >
+        <mat-icon
+          class="size-4 text-white"
+          svgIcon="user"
+        />
+      </span>
     </button>
 
     <mat-menu
@@ -44,21 +45,12 @@ import { Scheme, Theming } from '@/app/core/theming';
       #menuUsuario="matMenu"
     >
       <div class="px-4 py-2 md:hidden">
-        <div class="font-semibold">{{ auth.usuario()?.nombre }}</div>
+        <div class="font-semibold">{{ auth.usuario()?.name }}</div>
         @if (auth.usuario()?.area; as area) {
           <div class="jnj-texto-secundario text-xs">{{ area }}</div>
         }
       </div>
       <mat-divider class="md:hidden" />
-      <a
-        mat-menu-item
-        target="_blank"
-        rel="noopener noreferrer"
-        [href]="auth.urlCambiarContrasena"
-      >
-        <mat-icon svgIcon="key-round" />
-        Cambiar contraseña
-      </a>
       <button
         mat-menu-item
         type="button"
@@ -66,15 +58,6 @@ import { Scheme, Theming } from '@/app/core/theming';
       >
         <mat-icon svgIcon="sun-moon" />
         Apariencia
-      </button>
-      <mat-divider />
-      <button
-        mat-menu-item
-        type="button"
-        (click)="cerrarSesion()"
-      >
-        <mat-icon svgIcon="log-out" />
-        Cerrar sesión
       </button>
     </mat-menu>
 
@@ -107,11 +90,11 @@ export class UserMenuComponent {
     { label: 'Según el sistema', value: 'system' },
   ];
 
+  /**
+   * Cambia el esquema de color; `Theming` lo recuerda en el navegador.
+   * @param esquema Claro, oscuro o el del sistema.
+   */
   protected cambiarEsquema(esquema: Scheme): void {
     this.theming.scheme.set(esquema);
-  }
-
-  protected cerrarSesion(): void {
-    void this.auth.cerrarSesion();
   }
 }

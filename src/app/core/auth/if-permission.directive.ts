@@ -1,11 +1,11 @@
 import { Directive, effect, inject, input, TemplateRef, ViewContainerRef } from '@angular/core';
-import { Permiso } from '@/app/core/models/usuario-sesion.model';
+import { Permission } from '@/app/core/models/usuario-sesion.model';
 import { AuthService } from './auth.service';
 
 /**
  * Muestra el contenido solo si el usuario tiene el permiso indicado.
  *
- * Uso: `&lt;button *jnjIfPermission="'puedeRegistrar'">Registrar&lt;/button>`.
+ * Uso: `&lt;button *jnjIfPermission="'canRegister'">Registrar&lt;/button>`.
  * Es solo presentación: la autorización real la aplica el backend.
  */
 @Directive({
@@ -17,7 +17,7 @@ export class IfPermissionDirective {
   private readonly viewContainer = inject(ViewContainerRef);
 
   /** Permiso requerido para mostrar el contenido. */
-  readonly jnjIfPermission = input.required<Permiso>();
+  readonly jnjIfPermission = input.required<Permission>();
 
   constructor() {
     effect(() => {

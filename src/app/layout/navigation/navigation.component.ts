@@ -1,19 +1,40 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NAVIGATION } from './navigation.data';
+import { AuthService } from '@/app/core/auth/auth.service';
+import { PanelAcuerdosStore } from '@/app/modules/acuerdos-cpsn/data-access/panel-acuerdos.store';
+import { ContadorMenu, NAVIGATION } from './navigation.data';
 
-/** Menú lateral del módulo, con el estilo de la Intranet JNJ (guía de estilos §6). */
+/**
+ * Menú lateral del prototipo: grupo "Acuerdos CPSN" con sus opciones (solo "Documentos DSN"
+ * lleva contador: puntos pendientes de votación), y al pie
+ * "Cambiar contraseña" y "Cerrar sesión" (los resuelve Keycloak).
+ */
 @Component({
   selector: 'jnj-navigation',
   imports: [MatIcon, RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block w-full' },
+  host: { class: 'flex h-full w-full flex-col justify-between pt-4' },
   template: `
-    <nav aria-label="Menú del módulo">
-      <p class="jnj-menu-seccion">Seguimiento de Acuerdos</p>
-      <ul class="flex flex-col">
-        @for (item of items; track item.id) {
+    <nav
+      class="overflow-y-auto px-3"
+      aria-label="Menú del módulo"
+    >
+      <div class="jnj-menu-grupo">
+        <span class="flex items-center gap-2.5">
+          <mat-icon
+            class="jnj-menu-icono size-4"
+            svgIcon="scale"
+          />
+          Acuerdos CPSN
+        </span>
+        <mat-icon
+          class="size-3.5 text-slate-400"
+          svgIcon="chevron-down"
+        />
+      </div>
+      <ul class="flex flex-col gap-0.5">
+        @for (item of items(); track item.id) {
           <li>
             <a
               class="jnj-menu-item"
@@ -22,21 +43,74 @@ import { NAVIGATION } from './navigation.data';
               [routerLink]="item.route"
               (click)="navigated.emit()"
             >
-              <mat-icon
-                class="jnj-menu-icono size-4"
-                [svgIcon]="item.icon"
-              />
-              <span class="flex-auto">{{ item.label }}</span>
+              <span>{{ item.label }}</span>
+              @if (item.contador) {
+                @let cifra = contadores()[item.contador];
+                @if (cifra !== null) {
+                  <span
+                    class="jnj-menu-contador"
+                    data-tono="AMBAR"
+                  >
+                    {{ cifra }}
+                  </span>
+                }
+              }
             </a>
           </li>
         }
       </ul>
     </nav>
+
+    <div class="jnj-menu-pie">
+      <a
+        class="jnj-menu-pie-item"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="auth.urlCambiarContrasena"
+      >
+        <mat-icon
+          class="size-4"
+          svgIcon="settings"
+        />
+        Cambiar Contraseña
+      </a>
+      <button
+        type="button"
+        class="jnj-menu-pie-item"
+        data-peligro
+        (click)="cerrarSesion()"
+      >
+        <mat-icon
+          class="size-4"
+          svgIcon="circle-x"
+        />
+        Cerrar Sesión
+      </button>
+    </div>
   `,
 })
 export class NavigationComponent {
-  protected readonly items = NAVIGATION;
+  protected readonly auth = inject(AuthService);
+  private readonly panel = inject(PanelAcuerdosStore);
+
+  /** Opciones visibles; Administración y Gestión de accesos solo para el rol ADMIN. */
+  protected readonly items = computed(() =>
+    NAVIGATION.filter((item) => !item.permiso || this.auth.tienePermiso(item.permiso))
+  );
+
+  /** Cifras del menú; `null` mientras cargan o si la consulta falló (no se muestra la cápsula). */
+  protected readonly contadores = computed<Record<ContadorMenu, number | null>>(() => {
+    const kpis = this.panel.kpis.hasValue() ? this.panel.kpis.value() : null;
+    return {
+      pendientesDocumentos: kpis ? kpis.byStage.PENDING_CPSN + kpis.byStage.PENDING_PLENARY : null,
+    };
+  });
 
   /** Se emite al elegir una opción (en móvil cierra el menú). */
   readonly navigated = output();
+
+  /** Cierra la sesión de Keycloak. */
+  protected cerrarSesion(): void {
+    void this.auth.cerrarSesion();
+  }
 }

@@ -4,33 +4,33 @@ import { map, Observable } from 'rxjs';
 import { APP_CONFIG } from '@/app/core/config/app-config.token';
 import { Page, PageRequest } from '@/app/core/models/page.model';
 import {
-  FormatoExportacion,
-  SeguimientoFiltros,
-  SeguimientoKpis,
-  SeguimientoKpisDto,
-  TrazaPuntoFila,
+  ExportFormat,
+  KpiDto,
+  Kpis,
+  TracePoint,
+  TrackingFilters,
 } from '@/app/core/models/seguimiento.model';
-import { ArchivoDescargado, nombreDesdeContentDisposition } from '@/app/shared/utils/descarga';
+import { ArchivoDescargado, nombreDesdeContentDisposition } from '@/app/shared/utils/descarga.util';
 import { mapearKpis } from './seguimiento-kpis.mapper';
 
-/** Matriz de seguimiento: filas, KPIs y exportación (`/seguimiento`). */
+/** Matriz de seguimiento: filas, KPIs y exportación (`/tracking`). */
 @Injectable({ providedIn: 'root' })
 export class SeguimientoService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${inject(APP_CONFIG).apiUrl}/seguimiento`;
+  private readonly base = `${inject(APP_CONFIG).apiUrl}/tracking`;
 
   /**
    * Consulta una página de la matriz.
-   * @param filtros Período, estado, ruta y texto.
+   * @param filtros Período, etapa, ruta y texto.
    * @param pagina Página (desde 0), tamaño y orden.
    * @returns Página de puntos con su traza.
    */
-  listar(filtros: SeguimientoFiltros, pagina: PageRequest): Observable<Page<TrazaPuntoFila>> {
+  listar(filtros: TrackingFilters, pagina: PageRequest): Observable<Page<TracePoint>> {
     let params = parametrosDeFiltros(filtros).set('page', pagina.page).set('size', pagina.size);
     if (pagina.sort) {
       params = params.set('sort', pagina.sort);
     }
-    return this.http.get<Page<TrazaPuntoFila>>(this.base, { params });
+    return this.http.get<Page<TracePoint>>(this.base, { params });
   }
 
   /**
@@ -38,9 +38,9 @@ export class SeguimientoService {
    * @param periodo Año, o `null` para todos.
    * @returns Totales por etapa.
    */
-  kpis(periodo: number | null): Observable<SeguimientoKpis> {
-    const params = periodo === null ? new HttpParams() : new HttpParams().set('periodo', periodo);
-    return this.http.get<SeguimientoKpisDto>(`${this.base}/kpis`, { params }).pipe(map(mapearKpis));
+  kpis(periodo: number | null): Observable<Kpis> {
+    const params = periodo === null ? new HttpParams() : new HttpParams().set('period', periodo);
+    return this.http.get<KpiDto>(`${this.base}/kpis`, { params }).pipe(map(mapearKpis));
   }
 
   /**
@@ -49,13 +49,10 @@ export class SeguimientoService {
    * @param filtros Filtros activos.
    * @returns Archivo con el nombre que indica el servidor.
    */
-  exportar(
-    formato: FormatoExportacion,
-    filtros: SeguimientoFiltros
-  ): Observable<ArchivoDescargado> {
-    const params = parametrosDeFiltros(filtros).set('formato', formato);
+  exportar(formato: ExportFormat, filtros: TrackingFilters): Observable<ArchivoDescargado> {
+    const params = parametrosDeFiltros(filtros).set('format', formato);
     return this.http
-      .get(`${this.base}/exportar`, { params, responseType: 'blob', observe: 'response' })
+      .get(`${this.base}/export`, { params, responseType: 'blob', observe: 'response' })
       .pipe(
         map((respuesta) => ({
           contenido: respuesta.body ?? new Blob(),
@@ -73,16 +70,16 @@ export class SeguimientoService {
  * @param filtros Filtros de la matriz.
  * @returns Parámetros HTTP.
  */
-export function parametrosDeFiltros(filtros: SeguimientoFiltros): HttpParams {
+export function parametrosDeFiltros(filtros: TrackingFilters): HttpParams {
   let params = new HttpParams();
-  if (filtros.periodo !== null) {
-    params = params.set('periodo', filtros.periodo);
+  if (filtros.period !== null) {
+    params = params.set('period', filtros.period);
   }
-  if (filtros.estado) {
-    params = params.set('estado', filtros.estado);
+  if (filtros.stage) {
+    params = params.set('stage', filtros.stage);
   }
-  if (filtros.ruta) {
-    params = params.set('ruta', filtros.ruta);
+  if (filtros.route) {
+    params = params.set('route', filtros.route);
   }
   const q = filtros.q.trim();
   if (q) {

@@ -16,9 +16,9 @@ import {
 } from 'keycloak-angular';
 import { APP_CONFIG } from '@/app/core/config/app-config.token';
 import { apiErrorInterceptor } from '@/app/core/http/api-error.interceptor';
-import { buildApiUrlPattern } from '@/app/core/http/api-url-pattern';
-import { provideFechaPe } from '@/app/core/i18n/fecha-pe-date-adapter';
-import { PaginatorIntlEs } from '@/app/core/i18n/paginator-intl';
+import { buildApiUrlPattern } from '@/app/core/http/api-url-pattern.util';
+import { provideFechaPe } from '@/app/core/i18n/fecha-pe.adapter';
+import { PaginatorIntlEs } from '@/app/core/i18n/paginator-intl.service';
 import { provideIcons } from '@/app/core/icons/provider';
 import { provideTheming } from '@/app/core/theming';
 import { routes } from './app.routes';
@@ -85,7 +85,7 @@ export function createAppConfig(config: AppConfig): ApplicationConfig {
       provideIcons(),
       provideTheming({
         scheme: 'light',
-        primary: '#3598dc',
+        primary: '#1d64a8',
         error: '#b42318',
       }),
     ],

@@ -1,131 +1,138 @@
-import { Archivo } from './archivo.model';
-import { EstadoEtapa } from './seguimiento.model';
+import { FileInfo } from './archivo.model';
+import { Stage } from './seguimiento.model';
 
-/** Punto de un documento DSN tal como aparece dentro de un acuerdo. */
-export type PuntoVinculado = {
-  puntoId: number;
-  documentoId: number;
-  documentoNumero: string;
-  etiquetaPunto: string;
-  materia: string;
-  descripcion: string;
-  estadoEtapa: EstadoEtapa;
-  estadoDetalle: string;
+/** Punto de un documento DSN tal como aparece dentro de un acuerdo (`PointSummaryDto`). */
+export type PointSummary = {
+  pointId: string;
+  documentId: string;
+  documentNumber: string;
+  pointLabel: string;
+  topic: string;
+  description: string;
+  stage: Stage;
+  statusDetail: string;
 };
 
-/** Oficio de remisión a Secretaría General de un acuerdo CPSN. */
-export type RemisionSgResumen = {
-  id: number;
-  numeroCompleto: string;
-  fecha: string;
+/** Oficio de remisión a SG de un acuerdo CPSN (`SgReferralSummaryDto`). */
+export type SgReferralSummary = {
+  id: string;
+  fullNumber: string;
+  referralDate: string;
 };
 
-/** Acuerdo adoptado en una sesión de la CPSN. */
-export type AcuerdoCpsn = {
-  id: number;
-  sesionCpsnId: number;
-  sesionNumero: string;
-  sesionFecha: string;
-  nroOrden: number;
+/** Acuerdo adoptado en una sesión de la CPSN (`CpsnAgreementDto`). */
+export type CpsnAgreement = {
+  id: string;
+  sessionId: string;
+  sessionNumber: string;
+  sessionDate: string;
+  order: number;
   /** P. ej. "Acuerdo Cuarto". */
-  ordenTexto: string;
-  /** Código del catálogo `sentidosCpsn`. */
-  sentido: string;
-  /** Código del catálogo `votaciones`. */
-  votacion: string | null;
-  detalleVoto: string | null;
-  rutaCodigo: string | null;
-  rutaEtiqueta: string | null;
-  requiereRemision: boolean;
-  texto: string;
-  puntos: PuntoVinculado[];
-  remision: RemisionSgResumen | null;
-  creadoPor: string;
-  creadoEn: string;
-  modificadoEn: string | null;
+  orderText: string;
+  /** Código del catálogo `cpsnOutcomes`. */
+  outcome: string;
+  /** Código del catálogo `cpsnVotes`. */
+  vote: string | null;
+  voteDetail: string | null;
+  routeCode: string | null;
+  routeLabel: string | null;
+  requiresReferral: boolean;
+  text: string;
+  points: PointSummary[];
+  sgReferral: SgReferralSummary | null;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string | null;
 };
 
 /**
- * Punto que se puede vincular a un acuerdo CPSN (`GET /puntos/pendientes-cpsn`).
- *
- * Supuesto: el Word v1.2 no da el ejemplo de respuesta; se asume la misma forma que
- * `PuntoVinculado`.
+ * Cuerpo de `POST /cpsn-sessions/{id}/agreements` y `PUT /cpsn-agreements/{id}`
+ * (`CpsnAgreementRequestDto`). Si `outcome` es DEFERRED u OBSERVED, `vote` y `routeCode` van en
+ * `null`; si `orderText` va en `null`, el backend lo sugiere según `order`.
  */
-export type PuntoPendiente = PuntoVinculado;
-
-/**
- * Cuerpo de `POST /sesiones-cpsn/{id}/acuerdos` y `PUT /acuerdos-cpsn/{id}` (Word v1.2, §4.4).
- *
- * Si el sentido es DIFERIDO u OBSERVADO, `votacion` y `rutaCodigo` van en `null`.
- */
-export type AcuerdoCpsnRequest = {
-  nroOrden: number;
-  ordenTexto: string;
-  sentido: string;
-  votacion: string | null;
-  detalleVoto: string | null;
-  rutaCodigo: string | null;
-  texto: string;
-  puntoIds: number[];
-  modificadoEn?: string;
+export type CpsnAgreementRequest = {
+  order: number;
+  orderText: string | null;
+  outcome: string;
+  vote: string | null;
+  voteDetail: string | null;
+  routeCode: string | null;
+  text: string;
+  pointIds: string[];
+  updatedAt: string | null;
 };
 
-/** Cuerpo de `POST /acuerdos-cpsn/con-sesion-nueva`: crea la sesión y el acuerdo juntos. */
-export type AcuerdoConSesionNuevaRequest = {
-  sesion: { periodo: number; correlativo: string; fecha: string; tipo: string };
-  acuerdo: AcuerdoCpsnRequest;
+/** Datos de la sesión al crearla junto con un acuerdo (`CpsnSessionRequestDto`). */
+export type CpsnSessionRequest = {
+  period: number;
+  sequence: string;
+  sessionDate: string;
+  sessionType: string;
+  minutesSigned: boolean;
+  minutesSignedDate: string | null;
+  minutesReceived: boolean;
+  minutesReceivedDate: string | null;
+  /** `id` devuelto por `POST /files` para el PDF del acta; `null` sin PDF. */
+  minutesFileId: string | null;
+  updatedAt: string | null;
 };
 
-/** Acuerdo adoptado en una sesión del Pleno. */
-export type AcuerdoPleno = {
-  id: number;
-  sesionPlenoId: number;
-  sesionNumero: string;
-  sesionFecha: string;
-  nroOrden: number;
-  ordenTexto: string;
-  /** Código del catálogo `sentidosPleno`. */
-  sentido: string;
-  /** Código del catálogo `votacionesPleno`. */
-  votacion: string | null;
-  texto: string;
-  puntos: PuntoVinculado[];
-  creadoPor: string;
-  creadoEn: string;
-  modificadoEn: string | null;
-  /** Forma aún no confirmada con el backend: no se muestra. */
-  advertencias: unknown[];
+/** Cuerpo de `POST /cpsn-agreements/with-new-session`: crea la sesión y el acuerdo juntos. */
+export type AgreementWithNewSessionRequest = {
+  session: CpsnSessionRequest;
+  agreement: CpsnAgreementRequest;
 };
 
-/** Memorando de Secretaría General que comunica los acuerdos de una sesión del Pleno. */
-export type MemorandoSg = {
-  id: number;
-  sesionPlenoId: number;
-  numero: string;
-  fecha: string;
-  descripcion: string | null;
-  archivo: Archivo | null;
-  creadoPor: string;
-  creadoEn: string;
-  modificadoEn: string | null;
+/** Acuerdo adoptado en una sesión del Pleno (`PlenaryAgreementDto`). */
+export type PlenaryAgreement = {
+  id: string;
+  sessionId: string;
+  sessionNumber: string;
+  sessionDate: string;
+  order: number;
+  orderText: string;
+  /** Código del catálogo `plenaryOutcomes`. */
+  outcome: string;
+  /** Código del catálogo `plenaryVotes`. */
+  vote: string | null;
+  text: string;
+  points: PointSummary[];
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string | null;
+  /** Avisos que no bloquean el registro (p. ej. un acuerdo CPSN sin remisión a SG). */
+  warnings: string[] | null;
+};
+
+/** Memorando de Secretaría General que comunica los acuerdos de una sesión del Pleno (`SgMemoDto`). */
+export type SgMemo = {
+  id: string;
+  sessionId: string;
+  number: string;
+  memoDate: string;
+  description: string | null;
+  file: FileInfo | null;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string | null;
 };
 
 /** Acuerdo del Pleno en la traza: el acuerdo, el acta de la sesión y sus memorandos. */
-export type TrazaAcuerdoPleno = {
-  acuerdo: AcuerdoPleno;
-  actaArchivo: Archivo | null;
-  memorandos: MemorandoSg[];
+export type PlenaryAgreementTrace = {
+  agreement: PlenaryAgreement;
+  minutesFile: FileInfo | null;
+  memos: SgMemo[];
 };
 
 /**
  * Ordena acuerdos del más antiguo al más reciente, por fecha de sesión y luego por número de orden.
- * @param acuerdos Acuerdos a ordenar; no se modifica.
+ * @param agreements Acuerdos a ordenar; no se modifica.
  * @returns Copia ordenada.
  */
-export function ordenarPorSesion<T extends { sesionFecha: string; nroOrden: number }>(
-  acuerdos: readonly T[]
+export function sortBySession<T extends { sessionDate: string; order: number }>(
+  agreements: readonly T[]
 ): T[] {
-  return [...acuerdos].sort(
-    (a, b) => a.sesionFecha.localeCompare(b.sesionFecha) || a.nroOrden - b.nroOrden
+  return [...agreements].sort(
+    (a, b) => a.sessionDate.localeCompare(b.sessionDate) || a.order - b.order
   );
 }

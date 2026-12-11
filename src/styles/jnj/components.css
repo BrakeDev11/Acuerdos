@@ -2,77 +2,125 @@
 /* Componentes compartidos con la guía de estilos JNJ (§6)                      */
 /* -------------------------------------------------------------------------- */
 @layer components {
-  /* KPI (baldosa) */
+  /* KPI del prototipo: texto a la izquierda y caja de icono a la derecha */
   .jnj-kpi {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
     gap: 0.5rem;
     width: 100%;
-    min-height: 6.5rem;
-    padding: 0.875rem 1rem;
+    padding: 0.875rem;
     border: 1px solid var(--jnj-borde);
-    border-top: 3px solid var(--jnj-kpi-tono, var(--jnj-azul));
-    border-radius: 5px;
+    border-radius: 8px;
     background-color: var(--jnj-superficie);
     box-shadow: var(--jnj-sombra);
     text-align: left;
     cursor: pointer;
     transition:
-      background-color 0.15s,
+      border-color 0.15s,
       box-shadow 0.15s;
+
+    /* Tono por defecto (total): celeste con texto azul marino */
+    --jnj-kpi-fondo: #f0f9ff;
+    --jnj-kpi-borde: #bae6fd;
+    --jnj-kpi-texto: var(--jnj-azul-oscuro);
   }
 
   .jnj-kpi:hover {
-    background-color: var(--jnj-menu-hover);
+    border-color: rgb(29 100 168 / 0.6);
+  }
+
+  .jnj-kpi[data-tono='AZUL'] {
+    --jnj-kpi-fondo: #eff6ff;
+    --jnj-kpi-borde: #bfdbfe;
+    --jnj-kpi-texto: #1d4ed8;
+  }
+
+  .jnj-kpi[data-tono='CELESTE'] {
+    --jnj-kpi-fondo: #f0f9ff;
+    --jnj-kpi-borde: #bae6fd;
+    --jnj-kpi-texto: var(--jnj-azul-oscuro);
   }
 
   .jnj-kpi[data-tono='VERDE'] {
-    --jnj-kpi-tono: var(--color-emerald-500);
+    --jnj-kpi-fondo: #ecfdf5;
+    --jnj-kpi-borde: #a7f3d0;
+    --jnj-kpi-texto: #047857;
   }
 
   .jnj-kpi[data-tono='AMBAR'] {
-    --jnj-kpi-tono: var(--color-amber-500);
+    --jnj-kpi-fondo: #fffbeb;
+    --jnj-kpi-borde: #fde68a;
+    --jnj-kpi-texto: #92400e;
   }
 
   .jnj-kpi[data-tono='ROJO'] {
-    --jnj-kpi-tono: var(--color-rose-500);
+    --jnj-kpi-fondo: #fff1f2;
+    --jnj-kpi-borde: #fecdd3;
+    --jnj-kpi-texto: #be123c;
   }
 
   .jnj-kpi[data-tono='GRIS'] {
-    --jnj-kpi-tono: var(--color-slate-400);
+    --jnj-kpi-fondo: #f8fafc;
+    --jnj-kpi-borde: #e2e8f0;
+    --jnj-kpi-texto: #475569;
+  }
+
+  .scheme-dark .jnj-kpi {
+    --jnj-kpi-fondo: rgb(255 255 255 / 0.06);
+    --jnj-kpi-borde: rgb(255 255 255 / 0.12);
   }
 
   .jnj-kpi-activo {
-    background-color: var(--jnj-menu-activo);
+    border-color: var(--jnj-azul);
     box-shadow:
-      inset 0 0 0 1px var(--jnj-kpi-tono, var(--jnj-azul)),
+      inset 0 0 0 1px var(--jnj-azul),
       var(--jnj-sombra);
   }
 
   .jnj-kpi-etiqueta {
     color: var(--jnj-texto-2);
     font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    font-weight: 500;
   }
 
   .jnj-kpi-icono {
-    color: var(--jnj-kpi-tono, var(--jnj-azul));
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--jnj-kpi-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-kpi-fondo);
+    color: var(--jnj-kpi-texto);
+    transition: transform 0.15s;
+  }
+
+  .jnj-kpi:hover .jnj-kpi-icono {
+    transform: scale(1.05);
   }
 
   .jnj-kpi-valor {
-    color: var(--jnj-azul-oscuro);
-    font-size: 1.75rem;
-    font-weight: 600;
+    margin-top: 0.125rem;
+    color: var(--jnj-texto);
+    font-size: 1.5rem;
+    font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
+  .jnj-kpi-detalle {
+    margin-top: 0.25rem;
+    color: var(--jnj-menu-icono);
+    font-size: 0.75rem;
+  }
+
   .jnj-kpi-cargando {
     display: block;
+    margin-top: 0.125rem;
     width: 3rem;
-    height: 1.75rem;
+    height: 1.5rem;
     border-radius: 4px;
     background-color: var(--jnj-borde);
     animation: jnj-pulso 1.2s ease-in-out infinite;
@@ -94,9 +142,10 @@
   .jnj-dialogo-titulo.mat-mdc-dialog-title,
   .jnj-dialogo-titulo .mat-mdc-dialog-title {
     --mat-dialog-subhead-color: #fff;
-    --mat-dialog-subhead-size: 1rem;
-    --mat-dialog-subhead-weight: 400;
-    padding: 0.875rem 1.5rem;
+    --mat-dialog-subhead-size: 0.9375rem;
+    --mat-dialog-subhead-weight: 600;
+    padding: 0.875rem 1.25rem;
+    letter-spacing: 0.02em;
   }
 
   .jnj-dialogo-titulo::before,
@@ -115,8 +164,9 @@
 
   .jnj-dialogo-acciones.mat-mdc-dialog-actions {
     gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    background-color: var(--jnj-fondo);
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--jnj-borde);
+    background-color: var(--jnj-superficie-2);
   }
 
   .jnj-boton-peligro.mat-mdc-button-base {
@@ -145,10 +195,21 @@
     overflow: hidden;
   }
 
+  /* Franja del visor: archivo, documento al que pertenece y "Verificado" (UI-SSA-016) */
+  .jnj-visor-cabecera {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 1.5rem 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie-2);
+  }
+
+  /* Fondo del visor de PDF (guía de estilos §4); el tamaño lo fija el componente. */
   .jnj-visor-pdf.mat-mdc-dialog-content {
-    flex: 1 1 auto;
-    max-height: none;
-    padding: 0;
     background-color: #525659;
   }
 
@@ -177,16 +238,582 @@
     color: var(--jnj-alerta);
   }
 
-  /* Matriz de seguimiento */
+  /* Etiqueta "Punto i de n" (prototipo: cápsula celeste) */
   .jnj-etiqueta-punto {
     align-self: flex-start;
-    padding: 0 0.5rem;
-    border-radius: 999px;
-    background-color: var(--jnj-menu-activo);
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    background-color: #e0f2fe;
     color: var(--jnj-azul-oscuro);
     font-size: 0.6875rem;
     font-weight: 600;
+    white-space: nowrap;
   }
+
+  .scheme-dark .jnj-etiqueta-punto {
+    background-color: var(--jnj-ice);
+  }
+
+  /* Materia en mayúsculas azul (prototipo) */
+  .jnj-materia {
+    color: var(--jnj-azul);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  /* Encabezado de pestaña: caja celeste con título, descripción y acciones */
+  .jnj-encabezado-seccion {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid rgb(186 230 253 / 0.7);
+    border-radius: 8px;
+    background-color: var(--jnj-ice-claro);
+  }
+
+  @media (min-width: 640px) {
+    .jnj-encabezado-seccion {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .scheme-dark .jnj-encabezado-seccion {
+    border-color: var(--jnj-ice-borde);
+  }
+
+  .jnj-encabezado-titulo {
+    color: var(--jnj-azul-oscuro);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .jnj-encabezado-texto {
+    margin-top: 0.125rem;
+    color: var(--jnj-texto-2);
+    font-size: 0.75rem;
+  }
+
+  /* Barra de filtros gris */
+  .jnj-filtros {
+    display: grid;
+    align-items: end;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border: 1px solid rgb(226 232 240 / 0.8);
+    border-radius: 8px;
+    background-color: rgb(248 250 252 / 0.8);
+  }
+
+  .scheme-dark .jnj-filtros {
+    border-color: var(--jnj-borde);
+    background-color: var(--jnj-superficie-2);
+  }
+
+  /* Etiqueta encima del campo de filtro, como el prototipo */
+  .jnj-filtro-etiqueta {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .scheme-dark .jnj-filtro-etiqueta {
+    color: var(--jnj-texto-2);
+  }
+
+  .jnj-filtros .mat-mdc-form-field {
+    width: 100%;
+  }
+
+  /* Avisos de pendientes (ámbar) y de todo al día (verde) */
+  .jnj-aviso-pendientes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.875rem;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    background-color: #fffbeb;
+    color: #78350f;
+  }
+
+  .jnj-aviso-pendientes ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+    font-size: 0.75rem;
+  }
+
+  .jnj-aviso-al-dia {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    background-color: #ecfdf5;
+    color: #065f46;
+    font-size: 0.8125rem;
+  }
+
+  /* Recuadro "[ Siguiente sesión plenaria ] Aún no registrada" */
+  .jnj-siguiente-sesion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 1rem;
+    border: 1px dashed var(--jnj-borde);
+    border-radius: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .scheme-dark .jnj-aviso-pendientes {
+    border-color: rgb(180 83 9 / 0.5);
+    background-color: rgb(120 53 15 / 0.25);
+    color: #fde68a;
+  }
+
+  .scheme-dark .jnj-aviso-al-dia {
+    border-color: rgb(4 120 87 / 0.5);
+    background-color: rgb(6 78 59 / 0.3);
+    color: #a7f3d0;
+  }
+
+  /* Cápsula con borde por color (sentido, ruta, estado del acta...) */
+  .jnj-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .jnj-chip[data-forma='recta'] {
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .jnj-chip[data-tono='VERDE'] {
+    border-color: #a7f3d0;
+    background-color: #ecfdf5;
+    color: #047857;
+  }
+
+  .jnj-chip[data-tono='AMBAR'] {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+    color: #92400e;
+  }
+
+  .jnj-chip[data-tono='ROJO'] {
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #be123c;
+  }
+
+  .jnj-chip[data-tono='AZUL'] {
+    border-color: #bfdbfe;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .jnj-chip[data-tono='TEAL'] {
+    border-color: #99f6e4;
+    background-color: #f0fdfa;
+    color: #0f766e;
+  }
+
+  .jnj-chip[data-tono='BLANCO'] {
+    border-color: #bae6fd;
+    background-color: #fff;
+    color: var(--jnj-azul-oscuro);
+  }
+
+  .scheme-dark .jnj-chip {
+    border-color: rgb(255 255 255 / 0.15);
+    background-color: rgb(255 255 255 / 0.06);
+    color: #cbd5e1;
+  }
+
+  .scheme-dark .jnj-chip[data-tono='VERDE'] {
+    color: #6ee7b7;
+  }
+
+  .scheme-dark .jnj-chip[data-tono='AMBAR'] {
+    color: #fcd34d;
+  }
+
+  .scheme-dark .jnj-chip[data-tono='ROJO'] {
+    color: #fda4af;
+  }
+
+  .scheme-dark .jnj-chip[data-tono='AZUL'],
+  .scheme-dark .jnj-chip[data-tono='BLANCO'] {
+    color: #93c5fd;
+  }
+
+  .scheme-dark .jnj-chip[data-tono='TEAL'] {
+    color: #5eead4;
+  }
+
+  /* Tarjeta de documento o sesión: cabecera gris (o celeste) y cuerpo con filas */
+  .jnj-tarjeta {
+    overflow: hidden;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie);
+    box-shadow: var(--jnj-sombra);
+  }
+
+  .jnj-tarjeta-cabecera {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--jnj-borde);
+    background-color: var(--jnj-superficie-2);
+  }
+
+  @media (min-width: 768px) {
+    .jnj-tarjeta-cabecera {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .jnj-tarjeta-cabecera[data-tono='CELESTE'] {
+    border-bottom-color: var(--jnj-ice-borde);
+    background-color: rgb(217 237 247 / 0.6);
+  }
+
+  .scheme-dark .jnj-tarjeta-cabecera[data-tono='CELESTE'] {
+    background-color: var(--jnj-ice);
+  }
+
+  .jnj-tarjeta-titulo {
+    color: var(--jnj-azul-oscuro);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .jnj-tarjeta-filas > * + * {
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .scheme-dark .jnj-tarjeta-filas > * + * {
+    border-top-color: var(--jnj-borde);
+  }
+
+  /* Recuadro "CPSN: 1/2 | Pleno: 0/1" */
+  .jnj-avance-recuadro {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie);
+    font-size: 0.75rem;
+  }
+
+  .jnj-avance-cifra[data-completo='true'] {
+    color: #047857;
+    font-weight: 700;
+  }
+
+  .jnj-avance-cifra[data-completo='false'] {
+    color: #e11d48;
+    font-weight: 700;
+  }
+
+  /* Botones del prototipo */
+  .jnj-boton-teal.mat-mdc-button-base {
+    --mat-button-filled-container-color: var(--jnj-teal);
+    --mat-button-filled-label-text-color: #fff;
+    --mat-button-filled-label-text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .jnj-boton-celeste.mat-mdc-button-base {
+    --mat-button-filled-container-color: var(--jnj-sky);
+    --mat-button-filled-label-text-color: #fff;
+  }
+
+  .jnj-boton-verde.mat-mdc-button-base {
+    --mat-button-filled-container-color: #059669;
+    --mat-button-filled-label-text-color: #fff;
+  }
+
+  /* Sesión CPSN ya remitida a SG: estado (no botón) en lugar de "Envío a SG" */
+  .jnj-estado-remitido {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    background-color: #ecfdf5;
+    color: #047857;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: default;
+  }
+
+  .scheme-dark .jnj-estado-remitido {
+    border-color: rgb(6 95 70 / 0.6);
+    background-color: rgb(6 78 59 / 0.3);
+    color: #6ee7b7;
+  }
+
+  /* Botón gris claro del prototipo ("Cerrar" del panel de trazabilidad) */
+  .jnj-boton-gris {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background-color: #f1f5f9;
+    color: #334155;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: background-color 0.15s;
+  }
+
+  .jnj-boton-gris:hover {
+    background-color: #e2e8f0;
+  }
+
+  .scheme-dark .jnj-boton-gris {
+    background-color: var(--jnj-superficie-2);
+    color: var(--jnj-texto);
+  }
+
+  .jnj-boton-rojo.mat-mdc-button-base {
+    --mat-button-filled-container-color: #e11d48;
+    --mat-button-filled-label-text-color: #fff;
+  }
+
+  .jnj-boton-blanco.mat-mdc-button-base {
+    --mat-button-outlined-outline-color: #cbd5e1;
+    --mat-button-outlined-label-text-color: #334155;
+    background-color: var(--jnj-superficie);
+  }
+
+  .scheme-dark .jnj-boton-blanco.mat-mdc-button-base {
+    --mat-button-outlined-outline-color: var(--jnj-borde);
+    --mat-button-outlined-label-text-color: var(--jnj-texto);
+  }
+
+  .jnj-boton-blanco.mat-mdc-button-base:not(:disabled):hover {
+    --mat-button-outlined-outline-color: var(--jnj-azul);
+  }
+
+  .jnj-boton-blanco[data-peligro].mat-mdc-button-base:not(:disabled):hover {
+    --mat-button-outlined-outline-color: #f43f5e;
+    --mat-button-outlined-label-text-color: #e11d48;
+  }
+
+  /* Tabla de acuerdos dentro de la tarjeta de una sesión */
+  .jnj-tabla-sesion {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8125rem;
+  }
+
+  .jnj-tabla-sesion th {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--jnj-borde);
+    background-color: var(--jnj-superficie-2);
+    color: var(--jnj-texto-2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .jnj-tabla-sesion td {
+    padding: 0.625rem 0.75rem;
+    vertical-align: top;
+  }
+
+  .jnj-tabla-sesion tbody tr + tr td {
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .scheme-dark .jnj-tabla-sesion tbody tr + tr td {
+    border-top-color: var(--jnj-borde);
+  }
+
+  .jnj-tabla-sesion tbody tr:hover {
+    background-color: var(--jnj-superficie-2);
+  }
+
+  /* Repositorio: cabecera celeste de la tabla y etiqueta de etapa 1–6 */
+  .jnj-tabla-repositorio {
+    min-width: 740px;
+  }
+
+  .jnj-tabla-repositorio th {
+    border-bottom-color: var(--jnj-ice-borde);
+    background-color: rgb(217 237 247 / 0.7);
+    color: var(--jnj-titulo);
+  }
+
+  .scheme-dark .jnj-tabla-repositorio th {
+    background-color: var(--jnj-superficie-2);
+  }
+
+  .jnj-etapa-archivo {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid #bae6fd;
+    border-radius: 4px;
+    background-color: #f0f9ff;
+    color: var(--jnj-titulo);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .jnj-etapa-archivo[data-etapa='2'] {
+    border-color: #bfdbfe;
+    background-color: #eff6ff;
+    color: #1e40af;
+  }
+
+  .jnj-etapa-archivo[data-etapa='3'] {
+    border-color: #99f6e4;
+    background-color: #f0fdfa;
+    color: #115e59;
+  }
+
+  .jnj-etapa-archivo[data-etapa='4'] {
+    border-color: #c7d2fe;
+    background-color: #eef2ff;
+    color: #3730a3;
+  }
+
+  .jnj-etapa-archivo[data-etapa='5'] {
+    border-color: #e9d5ff;
+    background-color: #faf5ff;
+    color: #6b21a8;
+  }
+
+  .jnj-etapa-archivo[data-etapa='6'] {
+    border-color: #a7f3d0;
+    background-color: #ecfdf5;
+    color: #065f46;
+  }
+
+  .scheme-dark .jnj-etapa-archivo {
+    border-color: rgb(255 255 255 / 0.15);
+    background-color: rgb(255 255 255 / 0.06);
+    color: #cbd5e1;
+  }
+
+  .jnj-boton-chico.mat-mdc-button-base {
+    --mat-button-filled-container-height: 28px;
+    --mat-button-filled-horizontal-padding: 10px;
+    font-size: 0.75rem;
+  }
+
+  /* Puntos de un acuerdo del Pleno: cuadrícula que se adapta al ancho */
+  .jnj-puntos-acuerdo {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 0.375rem;
+  }
+
+  .jnj-puntos-acuerdo > li {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie-2);
+  }
+
+  /* Cápsula "N acuerdo(s)" en la cabecera de una sesión del Pleno */
+  .jnj-contador-acuerdos {
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--jnj-ice-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie);
+    color: var(--jnj-titulo);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Punto sobre el que trabaja un formulario (recuadro celeste del prototipo) */
+  .jnj-recuadro-punto {
+    padding: 0.625rem;
+    border: 1px solid var(--jnj-ice-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-ice-claro);
+    color: var(--jnj-titulo);
+    font-size: 0.8125rem;
+  }
+
+  /* Sesión preseleccionada (no editable) en un formulario */
+  .jnj-sesion-fija {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--jnj-ice-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-ice-claro);
+    color: var(--jnj-titulo);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* Lista con scroll de puntos seleccionables */
+  .jnj-lista-seleccion {
+    display: flex;
+    max-height: 16rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow-y: auto;
+  }
+
+  /* "+ Punto": contorno azul punteado */
+  .jnj-boton-punto.mat-mdc-button-base {
+    --mat-button-outlined-outline-color: var(--jnj-ice-borde);
+    --mat-button-outlined-label-text-color: var(--jnj-azul);
+    border-style: dashed;
+    background-color: var(--jnj-ice-claro);
+  }
+
+  .jnj-boton-icono-azul {
+    color: var(--jnj-azul);
+  }
+
+  .jnj-boton-icono-rojo {
+    color: #f43f5e;
+  }
+
+  /* Matriz de seguimiento */
 
   .jnj-vacio {
     display: flex;
@@ -398,6 +1025,281 @@
     padding-left: 0.5rem;
     border-left: 3px solid var(--jnj-borde);
     font-style: italic;
+  }
+
+  /* Panel de trazabilidad (drawer) del prototipo */
+  .jnj-traza-cabecera {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 0.75rem 1rem 1.25rem;
+    background-color: var(--jnj-azul-oscuro);
+    color: #fff;
+  }
+
+  .jnj-traza-codigo {
+    padding: 0.125rem 0.625rem;
+    border-radius: 4px;
+    background-color: rgb(255 255 255 / 0.15);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .jnj-traza-cerrar.mat-mdc-icon-button {
+    flex-shrink: 0;
+    color: #cbd5e1;
+  }
+
+  .jnj-traza-cuerpo {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow-y: auto;
+    padding: 1.25rem;
+    background-color: rgb(248 250 252 / 0.7);
+  }
+
+  .scheme-dark .jnj-traza-cuerpo {
+    background-color: var(--jnj-fondo);
+  }
+
+  .jnj-traza-bloque {
+    padding: 1rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+
+  .jnj-traza-bloque .jnj-acuerdo {
+    gap: 0.5rem;
+  }
+
+  .jnj-traza-bloque-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .jnj-traza-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--jnj-titulo);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .jnj-traza-numero {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: #fff;
+    font-size: 0.75rem;
+  }
+
+  .jnj-traza-numero[data-tono='NAVY'] {
+    background-color: var(--jnj-azul-oscuro);
+  }
+
+  .jnj-traza-numero[data-tono='AZUL'] {
+    background-color: var(--jnj-azul);
+  }
+
+  .jnj-traza-numero[data-tono='TEAL'] {
+    background-color: var(--jnj-teal);
+  }
+
+  .jnj-traza-numero[data-tono='VERDE'] {
+    background-color: #059669;
+  }
+
+  /* Texto del acuerdo en recuadro gris */
+  .jnj-traza-texto {
+    padding: 0.625rem;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    background-color: var(--jnj-superficie-2);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .scheme-dark .jnj-traza-texto {
+    border-color: var(--jnj-borde);
+  }
+
+  .jnj-traza-separador {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .scheme-dark .jnj-traza-separador {
+    border-top-color: var(--jnj-borde);
+  }
+
+  /* Aviso dentro de una tarjeta: gris (no aplica), rojo o ámbar (pendiente) */
+  .jnj-traza-aviso {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie-2);
+    color: var(--jnj-texto-2);
+    font-size: 0.8125rem;
+  }
+
+  .jnj-traza-aviso[data-tono='ROJO'] {
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #9f1239;
+  }
+
+  .jnj-traza-aviso[data-tono='AMBAR'] {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+    color: #78350f;
+  }
+
+  .jnj-traza-pdf.mat-mdc-button-base {
+    --mat-button-tonal-container-color: #f1f5f9;
+    --mat-button-tonal-label-text-color: #334155;
+    --mat-button-tonal-container-height: 28px;
+    font-size: 0.75rem;
+  }
+
+  .jnj-traza-memo.mat-mdc-button-base {
+    --mat-button-outlined-outline-color: var(--jnj-ice-borde);
+    --mat-button-outlined-label-text-color: var(--jnj-titulo);
+    --mat-button-outlined-container-height: 28px;
+    background-color: #f0f9ff;
+    font-size: 0.75rem;
+  }
+
+  .jnj-traza-ejecucion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 8px;
+    background-color: var(--jnj-superficie-2);
+  }
+
+  .jnj-traza-observaciones {
+    padding: 0.875rem;
+    border: 1px solid rgb(186 230 253 / 0.8);
+    border-radius: 8px;
+    background-color: rgb(240 249 255 / 0.7);
+    font-size: 0.8125rem;
+  }
+
+  .jnj-traza-observaciones > p:first-child {
+    color: var(--jnj-titulo);
+  }
+
+  .scheme-dark .jnj-traza-observaciones {
+    border-color: var(--jnj-borde);
+    background-color: var(--jnj-superficie);
+  }
+
+  /* Ejecución habilitada sin acciones registradas (prototipo: aviso rojo) */
+  .jnj-traza-sin-ejecucion {
+    padding: 0.625rem;
+    border: 1px solid rgb(254 205 211);
+    border-radius: 8px;
+    background-color: rgb(255 241 242);
+    color: rgb(190 18 60);
+    font-size: 0.8125rem;
+  }
+
+  .scheme-dark .jnj-traza-sin-ejecucion {
+    border-color: rgb(190 18 60 / 0.5);
+    background-color: rgb(190 18 60 / 0.12);
+    color: rgb(253 164 175);
+  }
+
+  /* Administración */
+  .jnj-tabla-admin {
+    min-width: 640px;
+  }
+
+  .jnj-tabla-admin td {
+    vertical-align: middle;
+  }
+
+  .jnj-fila-inactiva td {
+    color: var(--jnj-texto-2);
+  }
+
+  .jnj-fila-inactiva .jnj-chip {
+    opacity: 0.55;
+  }
+
+  .jnj-tabla-accesos {
+    min-width: 820px;
+  }
+
+  .jnj-tabla-auditoria {
+    min-width: 1000px;
+  }
+
+  /* Detalle de auditoría: "Campo" a la izquierda y su valor a la derecha */
+  .jnj-cambios-auditoria {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) 1fr;
+    gap: 0.15rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .jnj-cambios-auditoria dt {
+    color: var(--jnj-texto-2);
+  }
+
+  .jnj-cambios-auditoria dd {
+    overflow-wrap: anywhere;
+  }
+
+  /* Etapa pendiente clicable para R/A (especificación §6.3) */
+  .jnj-traza-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .jnj-traza-editar.mat-mdc-icon-button {
+    --mat-icon-button-state-layer-size: 28px;
+    --mat-icon-button-icon-size: 16px;
+    padding: 6px;
+    color: #64748b;
+  }
+
+  .jnj-traza-pie {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--jnj-borde);
+    background-color: var(--jnj-superficie);
   }
 }
 

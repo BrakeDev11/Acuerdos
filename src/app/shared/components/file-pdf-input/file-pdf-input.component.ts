@@ -13,11 +13,11 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { ArchivosService } from '@/app/core/archivos/archivos.service';
 import { APP_CONFIG } from '@/app/core/config/app-config.token';
-import { mensajeDeError } from '@/app/core/http/api-error';
-import { Archivo } from '@/app/core/models/archivo.model';
-import { formatearTamano, validarPdf } from '../../utils/pdf-validation';
+import { ArchivosService } from '@/app/core/files/archivos.service';
+import { mensajeDeError } from '@/app/core/http/api-error.util';
+import { FileInfo } from '@/app/core/models/archivo.model';
+import { formatearTamano, validarPdf } from '../../utils/pdf-validation.util';
 import { PdfViewerService } from '../pdf-viewer-dialog/pdf-viewer.service';
 
 let siguienteId = 0;
@@ -25,8 +25,8 @@ let siguienteId = 0;
 /**
  * Campo de formulario para adjuntar un PDF (especificación §6.7).
  *
- * Valida el archivo en el cliente, lo sube a `POST /archivos` y su valor pasa a ser el
- * `Archivo` devuelto; el formulario envía luego su `id` (como `archivoId` o `{ id }`). Si el usuario
+ * Valida el archivo en el cliente, lo sube a `POST /files` y su valor pasa a ser el
+ * `FileInfo` devuelto; el formulario envía luego su `id` (como `fileId`). Si el usuario
  * cancela el formulario no hay que borrar nada: el backend elimina los huérfanos a las 24 h.
  *
  * Uso: `&lt;jnj-file-pdf-input label="PDF del acta" formControlName="archivo" />`.
@@ -67,8 +67,8 @@ let siguienteId = 0;
             svgIcon="file-text"
           />
           <div class="flex min-w-0 flex-auto flex-col">
-            <span class="truncate font-medium">{{ actual.nombreOriginal }}</span>
-            <span class="jnj-texto-secundario text-xs">{{ tamano(actual.tamanoBytes) }}</span>
+            <span class="truncate font-medium">{{ actual.originalName }}</span>
+            <span class="jnj-texto-secundario text-xs">{{ tamano(actual.sizeBytes) }}</span>
           </div>
           <button
             matIconButton
@@ -147,20 +147,20 @@ export class FilePdfInputComponent implements ControlValueAccessor {
   readonly label = input('Archivo PDF');
 
   protected readonly idEtiqueta = `jnj-file-pdf-${siguienteId++}`;
-  protected readonly archivo = signal<Archivo | null>(null);
+  protected readonly archivo = signal<FileInfo | null>(null);
   protected readonly progreso = signal<number | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly deshabilitado = signal(false);
 
-  private onChange: (valor: Archivo | null) => void = () => undefined;
+  private onChange: (valor: FileInfo | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  writeValue(valor: Archivo | null): void {
+  writeValue(valor: FileInfo | null): void {
     this.archivo.set(valor ?? null);
     this.error.set(null);
   }
 
-  registerOnChange(fn: (valor: Archivo | null) => void): void {
+  registerOnChange(fn: (valor: FileInfo | null) => void): void {
     this.onChange = fn;
   }
 
@@ -172,6 +172,11 @@ export class FilePdfInputComponent implements ControlValueAccessor {
     this.deshabilitado.set(deshabilitado);
   }
 
+  /**
+   * Valida el PDF elegido (tipo y tamaño) y lo sube mostrando el progreso. El valor del campo
+   * solo cambia cuando la subida termina; si algo falla, se muestra el error y no cambia.
+   * @param evento Evento `change` del selector de archivos.
+   */
   protected async alElegir(evento: Event): Promise<void> {
     const entrada = evento.target as HTMLInputElement;
     const elegido = entrada.files?.item(0) ?? null;
@@ -195,13 +200,13 @@ export class FilePdfInputComponent implements ControlValueAccessor {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (subida) => {
-          if (subida.estado === 'subiendo') {
-            this.progreso.set(subida.progreso);
+          if (subida.state === 'uploading') {
+            this.progreso.set(subida.progress);
             return;
           }
           this.progreso.set(null);
-          this.archivo.set(subida.archivo);
-          this.onChange(subida.archivo);
+          this.archivo.set(subida.file);
+          this.onChange(subida.file);
         },
         error: (error: unknown) => {
           this.progreso.set(null);
@@ -210,16 +215,25 @@ export class FilePdfInputComponent implements ControlValueAccessor {
       });
   }
 
+  /** Quita el archivo del campo: el valor pasa a `null`. */
   protected quitar(): void {
     this.archivo.set(null);
     this.onChange(null);
     this.onTouched();
   }
 
-  protected ver(archivo: Archivo): void {
-    this.visor.abrir(archivo.id, archivo.nombreOriginal);
+  /**
+   * Abre el archivo adjunto en el visor.
+   * @param archivo Archivo ya subido.
+   */
+  protected ver(archivo: FileInfo): void {
+    this.visor.abrir(archivo.id, archivo.originalName);
   }
 
+  /**
+   * Tamaño legible del archivo (B, KB o MB).
+   * @param bytes Tamaño en bytes.
+   */
   protected tamano(bytes: number): string {
     return formatearTamano(bytes);
   }

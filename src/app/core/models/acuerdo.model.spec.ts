@@ -1,14 +1,14 @@
-import { ordenarPorSesion } from './acuerdo.model';
+import { sortBySession } from './acuerdo.model';
 
-describe('ordenarPorSesion', () => {
+describe('sortBySession', () => {
   it('ordena por fecha de sesión y luego por número de orden sin modificar el original', () => {
-    const acuerdos = [
-      { id: 3, sesionFecha: '2026-03-04', nroOrden: 4 },
-      { id: 1, sesionFecha: '2026-02-10', nroOrden: 2 },
-      { id: 2, sesionFecha: '2026-03-04', nroOrden: 1 },
+    const agreements = [
+      { id: 'c', sessionDate: '2026-03-04', order: 4 },
+      { id: 'a', sessionDate: '2026-02-10', order: 2 },
+      { id: 'b', sessionDate: '2026-03-04', order: 1 },
     ];
 
-    expect(ordenarPorSesion(acuerdos).map((a) => a.id)).toEqual([1, 2, 3]);
-    expect(acuerdos.map((a) => a.id)).toEqual([3, 1, 2]);
+    expect(sortBySession(agreements).map((a) => a.id)).toEqual(['a', 'b', 'c']);
+    expect(agreements.map((a) => a.id)).toEqual(['c', 'a', 'b']);
   });
 });

@@ -10,11 +10,12 @@ export class PdfViewerService {
   /**
    * Muestra un PDF del servidor.
    * @param archivoId Identificador del archivo.
-   * @param titulo Título del visor (normalmente el nombre del documento).
+   * @param referencia Documento al que pertenece (p. ej. el número del informe o del acta).
+   * @param nombreArchivo Nombre del archivo, si se conoce.
    */
-  abrir(archivoId: number, titulo: string): void {
+  abrir(archivoId: string, referencia: string, nombreArchivo?: string | null): void {
     this.dialog.open<PdfViewerDialogComponent, PdfViewerData>(PdfViewerDialogComponent, {
-      data: { archivoId, titulo },
+      data: { archivoId, referencia, nombreArchivo: nombreArchivo ?? null },
       width: '1100px',
       maxWidth: '96vw',
       height: '92vh',

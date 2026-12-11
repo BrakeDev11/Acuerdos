@@ -1,9 +1,10 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 import { APP_CONFIG } from '@/app/core/config/app-config.token';
-import { Permiso, UsuarioSesion } from '@/app/core/models/usuario-sesion.model';
+import { esApiError } from '@/app/core/http/api-error.util';
+import { CurrentUser, Permission } from '@/app/core/models/usuario-sesion.model';
 
 /** Resultado de cargar la sesión del módulo. */
 export type EstadoSesion = 'activa' | 'sin-acceso' | 'error';
@@ -21,7 +22,7 @@ export class AuthService {
   private readonly keycloak = inject(Keycloak);
   private readonly config = inject(APP_CONFIG);
 
-  private readonly usuarioState = signal<UsuarioSesion | null>(null);
+  private readonly usuarioState = signal<CurrentUser | null>(null);
   private carga: Promise<EstadoSesion> | null = null;
 
   /** Usuario autenticado con acceso al módulo, o `null` si aún no se cargó. */
@@ -29,7 +30,7 @@ export class AuthService {
 
   /** Iniciales para el avatar de la cabecera (p. ej. "HT" para "HUANCA TORRES, EDY"). */
   readonly iniciales = computed(() => {
-    const nombre = this.usuarioState()?.nombre ?? '';
+    const nombre = this.usuarioState()?.name ?? '';
     return nombre
       .replace(',', ' ')
       .split(/\s+/)
@@ -66,8 +67,8 @@ export class AuthService {
    * @param permiso Permiso a evaluar.
    * @returns `true` si el permiso está concedido.
    */
-  tienePermiso(permiso: Permiso): boolean {
-    return this.usuarioState()?.permisos[permiso] === true;
+  tienePermiso(permiso: Permission): boolean {
+    return this.usuarioState()?.permissions[permiso] === true;
   }
 
   /** Cierra la sesión en Keycloak y vuelve al inicio del módulo. */
@@ -79,12 +80,13 @@ export class AuthService {
 
   private async consultarPerfil(): Promise<EstadoSesion> {
     try {
-      const perfil = await firstValueFrom(this.http.get<UsuarioSesion>(`${this.config.apiUrl}/me`));
+      const perfil = await firstValueFrom(this.http.get<CurrentUser>(`${this.config.apiUrl}/me`));
       this.usuarioState.set(perfil);
       return 'activa';
     } catch (error: unknown) {
       this.usuarioState.set(null);
-      if (error instanceof HttpErrorResponse && error.status === 403) {
+      // `apiErrorInterceptor` ya convirtió el error HTTP en un `ApiError`.
+      if (esApiError(error) && error.status === 403) {
         return 'sin-acceso';
       }
       return 'error';

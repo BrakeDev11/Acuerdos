@@ -24,6 +24,7 @@ type Color = {
   l: number;
 };
 
+/** Paleta tonal (tonos 0 a 1000) generada a partir de un color base. Código de la plantilla Fuse. */
 export class TonalPalette {
   private readonly palette: Color[];
 

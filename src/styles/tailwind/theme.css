@@ -3,9 +3,9 @@
 /* -------------------------------------------------------------------------- */
 @theme {
   /* Font family */
-  /* Guía de estilos JNJ §1: Open Sans */
-  --font-sans: 'Open Sans Variable', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Open Sans Variable', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Prototipo aprobado y especificación frontend §8: Inter */
+  --font-sans: 'Inter Variable', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Inter Variable', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   /* Font configuration */

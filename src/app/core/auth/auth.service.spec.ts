@@ -1,10 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import Keycloak from 'keycloak-js';
 import { AppConfig } from '@/app/core/config/app-config.model';
 import { APP_CONFIG } from '@/app/core/config/app-config.token';
-import { UsuarioSesion } from '@/app/core/models/usuario-sesion.model';
+import { apiErrorInterceptor } from '@/app/core/http/api-error.interceptor';
+import { CurrentUser } from '@/app/core/models/usuario-sesion.model';
 import { AuthService } from './auth.service';
 
 const CONFIG: AppConfig = {
@@ -15,12 +16,12 @@ const CONFIG: AppConfig = {
   maxPdfSizeBytes: 2097152,
 };
 
-const REGISTRADOR: UsuarioSesion = {
+const REGISTRADOR: CurrentUser = {
   username: 'ehuanca',
-  nombre: 'HUANCA TORRES, EDY ELIAS',
+  name: 'HUANCA TORRES, EDY ELIAS',
   area: 'Dirección de Selección y Nombramiento (DSN)',
   roles: ['ACUERDOS_REGISTRADOR'],
-  permisos: { puedeRegistrar: true, puedeEliminarConDependencias: false, puedeAdministrar: false },
+  permissions: { canRegister: true, canForceDelete: false, canAdminister: false },
 };
 
 describe('AuthService', () => {
@@ -31,7 +32,8 @@ describe('AuthService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        // Con el interceptor real: cambia la forma de los errores que recibe el servicio.
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
         provideHttpClientTesting(),
         { provide: APP_CONFIG, useValue: CONFIG },
         { provide: Keycloak, useValue: keycloak },
@@ -48,10 +50,10 @@ describe('AuthService', () => {
     http.expectOne('/acuerdos-cpsn-api/api/v1/me').flush(REGISTRADOR);
 
     expect(await carga).toBe('activa');
-    expect(service.usuario()?.nombre).toBe('HUANCA TORRES, EDY ELIAS');
+    expect(service.usuario()?.name).toBe('HUANCA TORRES, EDY ELIAS');
     expect(service.iniciales()).toBe('HT');
-    expect(service.tienePermiso('puedeRegistrar')).toBe(true);
-    expect(service.tienePermiso('puedeAdministrar')).toBe(false);
+    expect(service.tienePermiso('canRegister')).toBe(true);
+    expect(service.tienePermiso('canAdminister')).toBe(false);
   });
 
   it('consulta /me una sola vez aunque se llame varias veces', async () => {
@@ -70,7 +72,7 @@ describe('AuthService', () => {
       .flush(null, { status: 403, statusText: 'Forbidden' });
 
     expect(await carga).toBe('sin-acceso');
-    expect(service.tienePermiso('puedeRegistrar')).toBe(false);
+    expect(service.tienePermiso('canRegister')).toBe(false);
   });
 
   it('reintenta en la siguiente llamada si el servicio falló', async () => {

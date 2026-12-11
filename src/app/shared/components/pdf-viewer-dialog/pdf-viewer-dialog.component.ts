@@ -18,14 +18,20 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ArchivosService } from '@/app/core/archivos/archivos.service';
-import { mensajeDeError } from '@/app/core/http/api-error';
+import { ArchivosService } from '@/app/core/files/archivos.service';
+import { mensajeDeError } from '@/app/core/http/api-error.util';
 
 /** Datos del visor de PDF. */
 export type PdfViewerData = {
-  archivoId: number;
-  titulo: string;
+  archivoId: string;
+  /** Documento al que pertenece el PDF (p. ej. "INFORME N° 004-2026-DSN/JNJ"). */
+  referencia: string;
+  /** Nombre del archivo; si no se conoce, se muestra solo la referencia. */
+  nombreArchivo?: string | null;
 };
+
+/** Mensaje de CUS-SSA-SEG-002 y SEG-003 (E1) cuando el PDF no se puede recuperar. */
+export const MENSAJE_PDF_NO_DISPONIBLE = 'No se pudo abrir el documento.';
 
 type EstadoVisor =
   | { tipo: 'cargando' }
@@ -33,8 +39,9 @@ type EstadoVisor =
   | { tipo: 'error'; mensaje: string };
 
 /**
- * Visor de PDF. Descarga el archivo como blob con el token (el endpoint no puede usarse
- * directo en un iframe) y libera la URL temporal al cerrar.
+ * Vista previa de PDF (UI-SSA-016): nombre del archivo, documento al que pertenece y etiqueta
+ * "Verificado" cuando el PDF se cargó. Descarga el archivo como blob con el token (el endpoint
+ * no puede usarse directo en un iframe) y libera la URL temporal al cerrar.
  */
 @Component({
   selector: 'jnj-pdf-viewer-dialog',
@@ -49,13 +56,15 @@ type EstadoVisor =
     MatProgressSpinner,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // El visor ocupa todo el alto del diálogo: título y pie fijos, el PDF en el resto.
+  host: { class: 'flex h-full min-h-0 flex-col' },
   template: `
-    <div class="jnj-dialogo-titulo flex items-center gap-2">
+    <div class="jnj-dialogo-titulo flex shrink-0 items-center gap-2">
       <h2
         mat-dialog-title
         class="min-w-0 flex-auto truncate"
       >
-        {{ data.titulo }}
+        Vista Previa de Documento PDF
       </h2>
       <button
         matIconButton
@@ -68,10 +77,32 @@ type EstadoVisor =
       </button>
     </div>
 
-    <mat-dialog-content class="jnj-visor-pdf">
+    <!-- Archivo, documento al que pertenece y estado de verificación -->
+    <div class="jnj-visor-cabecera">
+      <mat-icon
+        class="size-7 shrink-0 text-red-600"
+        svgIcon="file-text"
+      />
+      <div class="min-w-0 flex-auto">
+        <p class="truncate text-[13px] font-bold">{{ data.nombreArchivo || data.referencia }}</p>
+        @if (data.nombreArchivo) {
+          <p class="jnj-texto-secundario truncate text-xs">{{ data.referencia }}</p>
+        }
+      </div>
+      @if (estado().tipo === 'listo') {
+        <span
+          class="jnj-chip shrink-0 text-[11px]!"
+          data-tono="VERDE"
+          >Verificado</span
+        >
+      }
+    </div>
+
+    <!-- Material limita el contenido a 65vh y le da relleno: aquí se anulan para el visor. -->
+    <mat-dialog-content class="jnj-visor-pdf flex max-h-none! min-h-0 flex-1 flex-col p-0!">
       @switch (estado().tipo) {
         @case ('cargando') {
-          <div class="flex h-full items-center justify-center">
+          <div class="flex flex-1 items-center justify-center">
             <mat-progress-spinner
               mode="indeterminate"
               diameter="40"
@@ -81,19 +112,23 @@ type EstadoVisor =
         }
         @case ('error') {
           <div
-            class="flex h-full flex-col items-center justify-center gap-2 text-center text-white"
+            class="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-white"
+            role="alert"
           >
             <mat-icon
               class="size-10"
               svgIcon="file-x"
             />
-            <p>{{ mensajeError() }}</p>
+            <p class="font-semibold">{{ mensajeNoDisponible }}</p>
+            @if (mensajeError(); as detalle) {
+              <p class="text-xs opacity-80">{{ detalle }}</p>
+            }
           </div>
         }
         @case ('listo') {
           <iframe
-            class="size-full border-0"
-            [title]="data.titulo"
+            class="block w-full flex-1 border-0"
+            [title]="data.nombreArchivo || data.referencia"
             [src]="urlSegura()"
           ></iframe>
         }
@@ -102,7 +137,7 @@ type EstadoVisor =
 
     <mat-dialog-actions
       align="end"
-      class="jnj-dialogo-acciones"
+      class="jnj-dialogo-acciones shrink-0"
     >
       <button
         matButton="outlined"
@@ -118,7 +153,7 @@ type EstadoVisor =
         type="button"
         mat-dialog-close
       >
-        Cerrar
+        Cerrar Vista Previa
       </button>
     </mat-dialog-actions>
   `,
@@ -130,6 +165,7 @@ export class PdfViewerDialogComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly estado = signal<EstadoVisor>({ tipo: 'cargando' });
+  protected readonly mensajeNoDisponible = MENSAJE_PDF_NO_DISPONIBLE;
 
   ngOnInit(): void {
     this.archivos
@@ -148,24 +184,29 @@ export class PdfViewerDialogComponent implements OnInit {
           });
         },
         error: (error: unknown) => {
+          // El texto fijo es el del requerimiento; la causa del backend va debajo, si la hay.
+          const causa = mensajeDeError(error, MENSAJE_PDF_NO_DISPONIBLE);
           this.estado.set({
             tipo: 'error',
-            mensaje: mensajeDeError(error, 'No se pudo abrir el PDF.'),
+            mensaje: causa === MENSAJE_PDF_NO_DISPONIBLE ? '' : causa,
           });
         },
       });
   }
 
+  /** URL del PDF para el iframe, o `null` mientras carga o si falló. */
   protected urlSegura(): SafeResourceUrl | null {
     const estado = this.estado();
     return estado.tipo === 'listo' ? estado.urlSegura : null;
   }
 
+  /** Mensaje del error de carga, o vacío si no hubo error. */
   protected mensajeError(): string {
     const estado = this.estado();
     return estado.tipo === 'error' ? estado.mensaje : '';
   }
 
+  /** Abre el PDF cargado en una pestaña nueva, sin acceso a esta ventana (`noopener`). */
   protected abrirEnPestana(): void {
     const estado = this.estado();
     if (estado.tipo === 'listo') {

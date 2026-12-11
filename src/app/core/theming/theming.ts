@@ -6,6 +6,10 @@ import { TonalPalette } from '@/app/core/theming/palette';
 import { Scheme, Colors, Theme } from './models/theming';
 import { THEME_CONFIG } from './provider';
 
+/**
+ * Tema de la aplicación (plantilla Fuse): aplica el esquema claro u oscuro, lo recuerda en
+ * `localStorage` y genera las paletas de color.
+ */
 @Injectable({ providedIn: 'root' })
 export class Theming {
   // Dependencies

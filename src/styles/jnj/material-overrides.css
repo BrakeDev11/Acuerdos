@@ -1,51 +1,74 @@
 /* -------------------------------------------------------------------------- */
-/* Tokens de Angular Material con la guía de estilos JNJ.                     */
+/* Tokens de Angular Material con el diseño del prototipo aprobado.           */
 /* Va fuera de @layer y después de components/material.css porque Fuse define */
 /* estos tokens sobre #fuse sin capa; si no, los de Fuse prevalecen.          */
 /* -------------------------------------------------------------------------- */
 #fuse {
-  /* Menú lateral: 235 px, superficie blanca (M3 trae 360 px por defecto) */
+  /* Menú lateral: 256 px, superficie blanca */
   --mat-sidenav-container-width: var(--jnj-ancho-menu);
   --mat-sidenav-container-background-color: var(--jnj-fondo);
   --mat-sidenav-sidenav-background-color: var(--jnj-superficie);
   --mat-sidenav-content-background-color: var(--jnj-fondo);
   --mat-sidenav-container-text-color: var(--jnj-texto);
+  --mat-sidenav-container-shape: 0;
 
   .jnj-menu.mat-drawer {
-    border-right: 3px solid var(--jnj-divisor);
+    border-right: 1px solid var(--jnj-borde);
   }
 
-  /* Paginador sobre el panel blanco */
+  /* Paginador sobre la tarjeta blanca */
   --mat-paginator-container-background-color: transparent;
 
-  /* Tablas: cabecera celeste de la Intranet (guía §6) */
+  /* Tablas: cabecera celeste en mayúsculas (prototipo) */
   --mat-table-row-item-outline-color: var(--jnj-borde);
 
   .jnj-tabla {
     width: 100%;
-    min-width: 960px;
+    min-width: 920px;
 
     .mat-mdc-header-row {
+      height: auto;
       background-color: var(--jnj-tabla-cabecera);
     }
 
     .mat-mdc-header-cell {
-      border-top: 1px solid var(--jnj-tabla-borde);
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
       border-bottom: 1px solid var(--jnj-tabla-borde);
-      color: var(--jnj-titulo);
-      font-size: 0.8125rem;
+      color: var(--jnj-azul-oscuro);
+      font-size: 0.75rem;
       font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
 
     .mat-mdc-cell {
-      padding-top: 0.625rem;
-      padding-bottom: 0.625rem;
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+      color: var(--jnj-texto);
+      font-size: 0.8125rem;
       vertical-align: top;
     }
 
-    .mat-mdc-row:hover {
-      background-color: var(--jnj-menu-hover);
+    .mat-mdc-row {
+      height: auto;
+      transition: background-color 0.15s;
     }
+
+    .mat-mdc-row:hover {
+      background-color: rgb(238 246 251 / 0.7);
+    }
+  }
+
+  .scheme-dark & .jnj-tabla .mat-mdc-row:hover {
+    background-color: var(--jnj-ice-claro);
+  }
+
+  /* Contenedor redondeado de una tabla */
+  .jnj-tabla-marco {
+    overflow-x: auto;
+    border: 1px solid var(--jnj-tabla-borde);
+    border-radius: 8px;
   }
 
   /* Panel lateral de trazabilidad (diálogo anclado a la derecha) */
@@ -55,5 +78,44 @@
 
   .jnj-drawer .mat-mdc-dialog-container {
     --mat-dialog-container-shape: 0;
+  }
+
+  /* Botones del prototipo: rectángulos de 8 px de radio y 36 px de alto */
+  --mat-button-filled-container-shape: 8px;
+  --mat-button-outlined-container-shape: 8px;
+  --mat-button-text-container-shape: 8px;
+  --mat-button-protected-container-shape: 8px;
+  --mat-button-tonal-container-shape: 8px;
+  --mat-button-filled-container-height: 36px;
+  --mat-button-outlined-container-height: 36px;
+  --mat-button-text-container-height: 36px;
+  --mat-button-protected-container-height: 36px;
+  --mat-button-filled-label-text-size: 0.8125rem;
+  --mat-button-outlined-label-text-size: 0.8125rem;
+  --mat-button-text-label-text-size: 0.8125rem;
+  --mat-button-filled-label-text-weight: 600;
+  --mat-button-outlined-label-text-weight: 500;
+  --mat-button-filled-horizontal-padding: 14px;
+  --mat-button-outlined-horizontal-padding: 12px;
+
+  /* Botones de solo icono más compactos (acciones de fila) */
+  .jnj-icono-compacto.mat-mdc-icon-button {
+    --mat-icon-button-state-layer-size: 30px;
+    --mat-icon-button-container-shape: 8px;
+    padding: 6px;
+    border: 1px solid var(--jnj-borde);
+    background-color: var(--jnj-superficie);
+  }
+
+  /* Modales: esquinas de 12 px como el prototipo */
+  --mat-dialog-container-shape: 12px;
+
+  /* Campos de filtro compactos (alto 36 px) */
+  .jnj-filtros .mat-mdc-form-field {
+    --mat-form-field-container-height: 36px;
+    --mat-form-field-container-vertical-padding: 6px;
+    --mat-form-field-filled-with-label-container-padding-top: 6px;
+    --mat-form-field-filled-with-label-container-padding-bottom: 6px;
+    --mat-form-field-container-text-size: 0.8125rem;
   }
 }

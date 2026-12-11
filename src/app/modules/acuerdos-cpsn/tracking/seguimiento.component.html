@@ -1,0 +1,486 @@
+<!-- Filtros (barra gris del prototipo) -->
+<section
+  class="jnj-filtros grid-cols-1 sm:grid-cols-2 lg:grid-cols-12"
+  aria-label="Filtros"
+>
+  <div class="lg:col-span-2">
+    <span
+      id="filtro-periodo"
+      class="jnj-filtro-etiqueta"
+      >Período</span
+    >
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-select
+        aria-labelledby="filtro-periodo"
+        [value]="panel.periodo() ?? todos"
+        (valueChange)="panel.periodo.set(sinTodos($event))"
+      >
+        <mat-option [value]="todos">Todos</mat-option>
+        @for (anio of periodos; track anio) {
+          <mat-option [value]="anio">{{ anio }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="lg:col-span-3">
+    <span
+      id="filtro-estado"
+      class="jnj-filtro-etiqueta"
+      >Estado en el Flujo</span
+    >
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-select
+        aria-labelledby="filtro-estado"
+        [value]="panel.estado() ?? todos"
+        (valueChange)="panel.estado.set(sinTodos($event))"
+      >
+        <mat-option [value]="todos">Todos los estados</mat-option>
+        @for (item of estadosEtapa(); track item.code) {
+          <mat-option [value]="item.code">{{ item.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="lg:col-span-3">
+    <span
+      id="filtro-ruta"
+      class="jnj-filtro-etiqueta"
+      >Ruta / Destino CPSN</span
+    >
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-select
+        aria-labelledby="filtro-ruta"
+        [value]="panel.ruta() ?? todos"
+        (valueChange)="panel.ruta.set(sinTodos($event))"
+      >
+        <mat-option [value]="todos">Todas las rutas</mat-option>
+        @for (item of rutas(); track item.code) {
+          <mat-option [value]="item.code">{{ item.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="lg:col-span-3">
+    <label
+      for="filtro-buscar"
+      class="jnj-filtro-etiqueta"
+      >Buscar (documento, sesión, asunto...)</label
+    >
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-icon
+        matPrefix
+        class="ml-3 size-4"
+        svgIcon="search"
+      />
+      <input
+        id="filtro-buscar"
+        matInput
+        type="search"
+        placeholder="Ej. 004, aptos, 006..."
+        autocomplete="off"
+        [value]="panel.texto()"
+        (input)="alBuscar($event)"
+      />
+    </mat-form-field>
+  </div>
+
+  <button
+    matButton="outlined"
+    type="button"
+    class="jnj-boton-blanco w-full lg:col-span-1"
+    matTooltip="Limpiar filtros"
+    aria-label="Limpiar filtros"
+    [disabled]="!panel.hayFiltros()"
+    (click)="panel.limpiarFiltros()"
+  >
+    <mat-icon
+      class="m-0!"
+      svgIcon="eraser"
+    />
+  </button>
+</section>
+
+<!-- Contador y leyenda del semáforo -->
+<div class="jnj-texto-secundario flex items-center justify-between gap-3 px-1 text-xs">
+  <span aria-live="polite">
+    @if (totalGeneral(); as general) {
+      Mostrando {{ total() }} de {{ general }} puntos/acuerdos
+    } @else {
+      Mostrando {{ total() }} puntos/acuerdos
+    }
+  </span>
+  <ul
+    class="hidden flex-wrap items-center gap-x-3 gap-y-1 sm:flex"
+    aria-label="Leyenda del semáforo"
+  >
+    <li>Semáforo:</li>
+    <li class="flex items-center gap-1 font-medium text-emerald-700">
+      <jnj-semaforo-dot semaforo="GREEN" />
+      Implementado
+    </li>
+    <li class="flex items-center gap-1 font-medium text-amber-700">
+      <jnj-semaforo-dot semaforo="AMBER" />
+      En proceso
+    </li>
+    <li class="flex items-center gap-1 font-medium text-rose-700">
+      <jnj-semaforo-dot semaforo="RED" />
+      Pendiente
+    </li>
+    <li class="flex items-center gap-1 font-medium">
+      <jnj-semaforo-dot semaforo="GREY" />
+      Cierre/Conoc.
+    </li>
+  </ul>
+</div>
+
+<div class="relative">
+  @if (filas.isLoading()) {
+    <mat-progress-bar
+      class="absolute! inset-x-0 top-0 z-10"
+      mode="indeterminate"
+      aria-label="Cargando puntos"
+    />
+  }
+
+  @if (filas.error()) {
+    <div
+      class="jnj-vacio"
+      role="alert"
+    >
+      <mat-icon
+        class="jnj-icono-alerta size-8"
+        svgIcon="circle-alert"
+      />
+      <p>No se pudo cargar la matriz.</p>
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="filas.reload()"
+      >
+        Reintentar
+      </button>
+    </div>
+  } @else if (esMovil()) {
+    <!-- Móvil: tarjetas -->
+    <ul class="flex flex-col gap-3">
+      @for (fila of contenido(); track fila.pointId) {
+        <li class="jnj-tarjeta-punto">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex min-w-0 flex-col">
+              <span class="truncate font-semibold text-jnj-navy">{{ fila.documentNumber }}</span>
+              <span class="jnj-texto-secundario text-xs">
+                {{ fila.documentDate | jnjFecha }} · {{ fila.pointLabel }}
+              </span>
+            </div>
+            <jnj-estado-badge [estadoDetalle]="fila.statusDetail" />
+          </div>
+          <span class="jnj-materia">{{ fila.topic }}</span>
+          <p class="line-clamp-2 text-sm">{{ fila.description }}</p>
+          <button
+            matButton="filled"
+            type="button"
+            class="jnj-boton-celeste self-end"
+            (click)="verTraza(fila)"
+          >
+            <mat-icon svgIcon="eye" />
+            Seguimiento
+          </button>
+        </li>
+      } @empty {
+        @if (!filas.isLoading()) {
+          <li class="jnj-vacio">No se encontraron puntos con los filtros aplicados.</li>
+        }
+      }
+    </ul>
+  } @else {
+    <!-- Escritorio: tabla -->
+    <div class="jnj-tabla-marco">
+      <table
+        mat-table
+        matSort
+        class="jnj-tabla"
+        [dataSource]="contenido()"
+        [matSortActive]="orden().active"
+        [matSortDirection]="orden().direction"
+        (matSortChange)="alOrdenar($event)"
+      >
+        <ng-container matColumnDef="documento">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="documentDate"
+            class="w-[18%]"
+          >
+            Documento DSN / Punto
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let fila"
+          >
+            <p class="leading-snug font-semibold text-jnj-navy">{{ fila.documentNumber }}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+              <span class="jnj-texto-secundario text-xs">{{ fila.documentDate | jnjFecha }}</span>
+              <span class="jnj-etiqueta-punto">{{ fila.pointLabel }}</span>
+            </div>
+            @if (fila.call) {
+              <p class="mt-0.5 text-[11px] text-slate-400">{{ fila.call }}</p>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="asunto">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="topic"
+            class="w-[24%]"
+          >
+            Materia y Asunto
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let fila"
+          >
+            <span class="jnj-materia mb-0.5 inline-block">{{ fila.topic }}</span>
+            <p
+              class="leading-relaxed line-clamp-2"
+              [matTooltip]="fila.description"
+              matTooltipShowDelay="500"
+            >
+              {{ fila.description }}
+            </p>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cpsn">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="cpsnSessionDate"
+            class="w-[18%]"
+          >
+            CPSN (3 Miembros)
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let fila"
+          >
+            @if (fila.cpsnSessionNumber) {
+              @let chip = chipSentidoCpsn(fila.cpsnOutcome);
+              @let sinVoto = esSinVoto(fila.cpsnOutcome);
+              <div class="flex flex-col items-start gap-1">
+                <span
+                  class="jnj-chip"
+                  [attr.data-tono]="chip.tono"
+                >
+                  @if (chip.icono) {
+                    <mat-icon
+                      class="size-3"
+                      [svgIcon]="chip.icono"
+                    />
+                  }
+                  {{ fila.cpsnOutcome | jnjEtiqueta: 'cpsnOutcomes' }}
+                  @if (!sinVoto && fila.cpsnVote) {
+                    ({{ fila.cpsnVote | jnjEtiqueta: 'cpsnVotes' }})
+                  }
+                </span>
+                <span class="text-xs font-medium text-slate-600">
+                  {{ fila.cpsnSessionNumber }} · {{ fila.cpsnSessionDate | jnjFecha }}
+                </span>
+                @if (!sinVoto && etiquetaCortaRuta(fila.routeCode); as ruta) {
+                  <span
+                    class="jnj-chip text-[11px]!"
+                    data-forma="recta"
+                    [attr.data-tono]="tonoRutaCodigo(fila.routeCode)"
+                  >
+                    {{ ruta }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span
+                class="jnj-chip"
+                data-tono="ROJO"
+              >
+                <mat-icon
+                  class="size-3"
+                  svgIcon="clock"
+                />
+                Pendiente CPSN
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="pleno">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="plenarySessionDate"
+            class="w-[18%]"
+          >
+            Pleno JNJ (7 Miembros)
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let fila"
+          >
+            @let celda = celdaPleno(fila);
+            @switch (celda.tipo) {
+              @case ('ESPERA_CPSN') {
+                <span class="text-xs text-slate-400">- En espera de CPSN</span>
+              }
+              @case ('NO_PASA') {
+                <span class="jnj-chip font-normal!">No pasa a Pleno</span>
+              }
+              @case ('DECIDIDO') {
+                @if (celda.tipo === 'DECIDIDO') {
+                  <div class="flex flex-col items-start gap-1">
+                    <span
+                      class="jnj-chip"
+                      [attr.data-tono]="celda.chip.tono"
+                    >
+                      @if (celda.chip.icono) {
+                        <mat-icon
+                          class="size-3"
+                          [svgIcon]="celda.chip.icono"
+                        />
+                      }
+                      {{ fila.plenaryOutcome | jnjEtiqueta: 'plenaryOutcomes' }}
+                      @if (
+                        celda.chip.icono &&
+                        fila.plenaryVote &&
+                        fila.plenaryVote !== votacionSinMostrar
+                      ) {
+                        ({{ fila.plenaryVote | jnjEtiqueta: 'plenaryVotes' }})
+                      }
+                    </span>
+                    <span class="text-xs font-medium text-slate-600">
+                      {{ fila.plenarySessionNumber }}
+                      @if (fila.plenarySessionDate) {
+                        · {{ fila.plenarySessionDate | jnjFecha }}
+                      }
+                    </span>
+                    @if (fila.memoNumber) {
+                      <span
+                        class="flex max-w-45 items-center gap-1 truncate text-[11px] text-jnj-azul"
+                        [title]="fila.memoNumber"
+                      >
+                        <mat-icon
+                          class="size-3 shrink-0"
+                          svgIcon="mail"
+                        />
+                        {{ fila.memoNumber }}
+                      </span>
+                    }
+                  </div>
+                }
+              }
+              @case ('PENDIENTE') {
+                @if (celda.tipo === 'PENDIENTE') {
+                  <div class="flex flex-col items-start gap-1">
+                    <span
+                      class="jnj-chip"
+                      data-tono="ROJO"
+                    >
+                      <mat-icon
+                        class="size-3"
+                        svgIcon="hourglass"
+                      />
+                      {{ celda.remitido ? 'Pendiente Pleno' : 'Falta Oficio a SG' }}
+                    </span>
+                    @if (celda.remitido) {
+                      <span class="text-[11px] text-slate-500">{{ fila.sgReferralNumber }}</span>
+                    }
+                  </div>
+                }
+              }
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="stage"
+            class="w-[13%]"
+          >
+            Estado / Ejecución
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let fila"
+          >
+            <jnj-estado-badge [estadoDetalle]="fila.statusDetail" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            class="w-[9%] text-center!"
+          >
+            Acciones
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let fila"
+            class="text-center"
+          >
+            <button
+              matButton="filled"
+              type="button"
+              class="jnj-boton-celeste whitespace-nowrap"
+              [attr.aria-label]="
+                'Ver trazabilidad de ' + fila.documentNumber + ', ' + fila.pointLabel
+              "
+              (click)="$event.stopPropagation(); verTraza(fila)"
+            >
+              <mat-icon svgIcon="eye" />
+              Seguimiento
+            </button>
+          </td>
+        </ng-container>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="columnas"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let fila; columns: columnas"
+          class="cursor-pointer"
+          (click)="verTraza(fila)"
+        ></tr>
+        <tr *matNoDataRow>
+          <td
+            class="jnj-vacio"
+            [attr.colspan]="columnas.length"
+          >
+            @if (!filas.isLoading()) {
+              <mat-icon
+                class="size-6"
+                svgIcon="folder-open"
+              />
+              No se encontraron puntos con los filtros aplicados.
+            }
+          </td>
+        </tr>
+      </table>
+    </div>
+  }
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageIndex]="pagina()"
+  [pageSize]="tamano()"
+  [pageSizeOptions]="[20, 50, 100]"
+  [showFirstLastButtons]="true"
+  (page)="alPaginar($event)"
+/>

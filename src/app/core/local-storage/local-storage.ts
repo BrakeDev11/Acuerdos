@@ -3,6 +3,10 @@ import { inject, Injectable, makeStateKey, PLATFORM_ID, TransferState } from '@a
 
 const STORAGE_STATE_KEY = makeStateKey<[string, string][]>('APP_STORAGE_STATE');
 
+/**
+ * Envoltorio de `localStorage` de la plantilla Fuse, seguro para el renderizado en servidor
+ * (comparte el estado con `TransferState`). `Theming` lo usa para recordar el esquema de color.
+ */
 @Injectable({ providedIn: 'root' })
 export class LocalStorage {
   // Dependencies

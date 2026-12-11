@@ -8,6 +8,7 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { lucideIcons } from './lucide';
 
+/** Registra los íconos Lucide en `MatIconRegistry` al iniciar la aplicación (`&lt;mat-icon svgIcon="...">`). */
 export const provideIcons = (): EnvironmentProviders =>
   makeEnvironmentProviders([
     provideAppInitializer(() => {

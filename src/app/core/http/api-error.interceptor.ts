@@ -4,7 +4,7 @@ import Keycloak from 'keycloak-js';
 import { catchError, throwError } from 'rxjs';
 import { APP_CONFIG } from '@/app/core/config/app-config.token';
 import { NotificationService } from '@/app/core/notifications/notification.service';
-import { parseApiError } from './api-error';
+import { parseApiError } from './api-error.util';
 
 /**
  * Traduce los errores de la API a avisos para el usuario.
@@ -34,7 +34,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 401) {
         void keycloak.login();
       } else if (req.url !== `${apiUrl}/me`) {
-        notifications.error(apiError.detalle);
+        notifications.error(apiError.userMessage);
       }
 
       return throwError(() => apiError);

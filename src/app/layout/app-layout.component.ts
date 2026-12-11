@@ -3,14 +3,15 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { RouterOutlet } from '@angular/router';
-import { CatalogosService } from '@/app/core/catalogos/catalogos.service';
+import { CatalogosService } from '@/app/core/catalogs/catalogos.service';
 import { Media } from '@/app/core/media';
 import { NavigationComponent } from './navigation/navigation.component';
 import { UserMenuComponent } from './user-menu/user-menu.component';
 
 /**
- * Estructura de la Intranet JNJ (guía de estilos §5): cabecera fija de 75 px, menú lateral de
- * 235 px (en pantallas menores a 992 px se abre sobre el contenido) y pie de 36 px.
+ * Marco de la Intranet JNJ según el prototipo aprobado: cabecera blanca de 56 px con el nombre
+ * del módulo, el logo y el usuario, y menú lateral de 256 px (en pantallas menores a 1024 px se
+ * abre sobre el contenido).
  */
 @Component({
   selector: 'jnj-app-layout',
@@ -28,37 +29,44 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
   host: { class: 'flex h-dvh flex-col' },
   template: `
     <header class="jnj-cabecera">
-      <button
-        matIconButton
-        type="button"
-        aria-label="Mostrar u ocultar el menú"
-        (click)="menu.toggle()"
-      >
-        <mat-icon svgIcon="panel-left" />
-      </button>
-
-      <div class="flex min-w-0 items-center gap-3">
-        <span
-          class="jnj-marca-icono"
-          aria-hidden="true"
+      <div class="flex min-w-0 items-center gap-3 sm:gap-5">
+        <button
+          matIconButton
+          type="button"
+          aria-label="Mostrar u ocultar menú"
+          (click)="menu.toggle()"
         >
-          <mat-icon
-            class="size-5"
-            svgIcon="scale"
+          <mat-icon svgIcon="menu" />
+        </button>
+
+        <span class="jnj-cabecera-modulo hidden sm:inline">ACUERDOS</span>
+        <span
+          class="jnj-cabecera-separador hidden sm:inline-block"
+          aria-hidden="true"
+        ></span>
+
+        <div
+          class="flex items-center gap-2.5 select-none"
+          title="Junta Nacional de Justicia - República del Perú"
+        >
+          <img
+            class="jnj-logo"
+            src="images/escudo-jnj.svg"
+            alt=""
+            width="40"
+            height="40"
           />
-        </span>
-        <div class="flex min-w-0 flex-col leading-5">
-          <span class="jnj-marca-sistema truncate">Seguimiento de Acuerdos CPSN</span>
-          <span class="jnj-marca-entidad truncate">Junta Nacional de Justicia · DSN</span>
+          <p class="jnj-logo-texto">
+            Junta Nacional<br />
+            de Justicia
+          </p>
         </div>
       </div>
-
-      <div class="flex-auto"></div>
 
       <jnj-user-menu />
     </header>
 
-    <mat-sidenav-container class="jnj-contenedor flex-auto">
+    <mat-sidenav-container class="flex-auto">
       <mat-sidenav
         class="jnj-menu"
         [mode]="esMovil() ? 'over' : 'side'"
@@ -68,13 +76,10 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
         <jnj-navigation (navigated)="esMovil() && menu.close()" />
       </mat-sidenav>
 
-      <mat-sidenav-content class="flex flex-col">
-        <main class="jnj-contenido flex-auto">
+      <mat-sidenav-content>
+        <main class="jnj-contenido">
           <router-outlet />
         </main>
-        <footer class="jnj-pie">
-          Junta Nacional de Justicia · Dirección de Selección y Nombramiento
-        </footer>
       </mat-sidenav-content>
     </mat-sidenav-container>
   `,
@@ -90,6 +95,6 @@ export class AppLayoutComponent {
       .catch(() => undefined);
   }
 
-  /** Punto de quiebre del menú de la guía de estilos: 992 px. */
-  protected readonly esMovil = computed(() => this.media.match('(max-width: 991.98px)')());
+  /** Punto de quiebre del menú del prototipo: 1024 px. */
+  protected readonly esMovil = computed(() => this.media.match('(max-width: 1023.98px)')());
 }

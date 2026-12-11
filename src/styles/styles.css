@@ -1,7 +1,9 @@
 /* -------------------------------------------------------------------------- */
 /* Fuentes (autoalojadas: no dependen de CDN externos)                         */
 /* -------------------------------------------------------------------------- */
-@import '@fontsource-variable/open-sans';
+/* Inter para la interfaz y Merriweather para el nombre institucional, como el prototipo */
+@import '@fontsource-variable/inter';
+@import '@fontsource/merriweather/400.css';
 
 /* -------------------------------------------------------------------------- */
 /* Tailwind CSS                                                               */

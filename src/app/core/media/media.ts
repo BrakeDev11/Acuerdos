@@ -15,6 +15,10 @@ type MediaQueryObserver = {
   handler: (event: MediaQueryListEvent) => void;
 };
 
+/**
+ * Señales de media queries (p. ej. `(prefers-color-scheme: dark)` o anchos de pantalla), de la
+ * plantilla Fuse. Reutiliza un solo observador por consulta.
+ */
 @Injectable({ providedIn: 'root' })
 export class Media {
   // Dependencies

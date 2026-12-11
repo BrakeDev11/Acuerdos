@@ -1,42 +1,43 @@
 /* -------------------------------------------------------------------------- */
-/* Tokens de la guía de estilos JNJ (Intranet / SICON-DSN)                     */
-/* Fuse marca el modo oscuro con la clase .scheme-dark en <html>.             */
+/* Tokens del prototipo aprobado (docs/prototipo_seguimiento_acuerdos_cpsn.html */
+/* y especificación §6.5). Fuse marca el modo oscuro con .scheme-dark.         */
 /* -------------------------------------------------------------------------- */
 :root {
-  --jnj-fondo: #e9ecf3;
+  --jnj-fondo: #f1f5f9;
   --jnj-superficie: #ffffff;
-  --jnj-superficie-2: #f7f7f7;
-  --jnj-borde: #e4e4e4;
-  --jnj-texto: #333333;
-  --jnj-titulo: #555555;
-  --jnj-texto-2: #5f6b77;
-  --jnj-menu-texto: #485a6a;
-  --jnj-menu-icono: #a7bdcd;
-  --jnj-menu-hover: #f2f6f9;
-  --jnj-menu-activo: #e8f1fa;
-  --jnj-divisor: #4d7699;
-  --jnj-azul: #3598dc;
-  --jnj-azul-hover: #217ebd;
-  --jnj-azul-oscuro: #20496c;
-  --jnj-enlace: #2a78b8;
-  --jnj-migas: #5b9bd1;
-  --jnj-sombra: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --jnj-portlet: #20496c;
-  --jnj-portlet-borde: #3b6487;
-  --jnj-pie-fondo: #dde2ea;
-  --jnj-pie-borde: #f1f3f7;
-  --jnj-pie-texto: #5c6773;
+  --jnj-superficie-2: #f8fafc;
+  --jnj-borde: #e2e8f0;
+  --jnj-texto: #1e293b;
+  --jnj-titulo: #1b365d;
+  --jnj-texto-2: #64748b;
+  --jnj-menu-texto: #475569;
+  --jnj-menu-icono: #94a3b8;
+  --jnj-menu-hover: #f8fafc;
+  --jnj-menu-activo: #eef6fb;
+  --jnj-azul: #1d64a8;
+  --jnj-azul-hover: #164e85;
+  --jnj-azul-oscuro: #1b365d;
+  --jnj-navy-oscuro: #132744;
+  --jnj-teal: #1d8a80;
+  --jnj-teal-hover: #156e66;
+  --jnj-sky: #52b2cf;
+  --jnj-sky-hover: #0284c7;
+  --jnj-ice: #d9edf7;
+  --jnj-ice-claro: #eef6fb;
+  --jnj-ice-borde: #bae6fd;
+  --jnj-enlace: #1d64a8;
+  --jnj-sombra: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --jnj-portlet: #1b365d;
   --jnj-tabla-cabecera: #d9edf7;
-  --jnj-tabla-borde: #bce8f1;
-  --jnj-campo-borde: #e5e5e5;
-  --jnj-avatar: #20496c;
+  --jnj-tabla-borde: #bae6fd;
+  --jnj-campo-borde: #cbd5e1;
+  --jnj-avatar: #1e293b;
   --jnj-alerta: #b42318;
-  --jnj-exito-texto: #1d7a3a;
-  --jnj-error-texto: #b8323a;
+  --jnj-exito-texto: #047857;
+  --jnj-error-texto: #be123c;
 
-  --jnj-alto-cabecera: 75px;
-  --jnj-ancho-menu: 235px;
-  --jnj-alto-pie: 36px;
+  --jnj-alto-cabecera: 56px;
+  --jnj-ancho-menu: 256px;
   --jnj-espacio: 20px;
 }
 
@@ -55,13 +56,16 @@
   --jnj-azul: #4aa6e6;
   --jnj-azul-hover: #6bb7ec;
   --jnj-azul-oscuro: #9cc3e6;
+  --jnj-teal: #2aa89c;
+  --jnj-teal-hover: #35bfb2;
+  --jnj-sky: #3f9fbf;
+  --jnj-sky-hover: #5bb5d4;
+  --jnj-ice: #1f3347;
+  --jnj-ice-claro: #1a2a3a;
+  --jnj-ice-borde: #2b4660;
   --jnj-enlace: #7fb3e0;
-  --jnj-migas: #7fb3e0;
   --jnj-sombra: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --jnj-portlet-borde: #2f4f6b;
-  --jnj-pie-fondo: #10141a;
-  --jnj-pie-borde: #252d37;
-  --jnj-pie-texto: #8d99a6;
+  --jnj-portlet: #132744;
   --jnj-tabla-cabecera: #1f3347;
   --jnj-tabla-borde: #2b4660;
   --jnj-campo-borde: #3a4552;
@@ -85,6 +89,12 @@
   --color-jnj-azul-oscuro: var(--jnj-azul-oscuro);
   --color-jnj-enlace: var(--jnj-enlace);
   --color-jnj-portlet: var(--jnj-portlet);
+  --color-jnj-navy: var(--jnj-azul-oscuro);
+  --color-jnj-teal: var(--jnj-teal);
+  --color-jnj-sky: var(--jnj-sky);
+  --color-jnj-ice: var(--jnj-ice);
+  --color-jnj-ice-claro: var(--jnj-ice-claro);
+  --color-jnj-ice-borde: var(--jnj-ice-borde);
   --color-jnj-tabla-cabecera: var(--jnj-tabla-cabecera);
   --color-jnj-tabla-borde: var(--jnj-tabla-borde);
   --color-jnj-alerta: var(--jnj-alerta);

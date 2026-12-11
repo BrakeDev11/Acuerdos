@@ -3,11 +3,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 type TipoAviso = 'exito' | 'error' | 'info';
 
-const DURACION_MS: Readonly<Record<TipoAviso, number>> = {
-  exito: 4000,
-  info: 5000,
-  error: 8000,
-};
+/** Autocierre de ~3,6 s para todos los avisos (RF-SSA-GEN-001, UI-SSA-022). */
+const DURACION_MS = 3600;
 
 /** Avisos breves (toasts) de la aplicación, sobre `MatSnackBar`. */
 @Injectable({ providedIn: 'root' })
@@ -40,10 +37,10 @@ export class NotificationService {
 
   private open(mensaje: string, tipo: TipoAviso): void {
     this.snackBar.open(mensaje, 'Cerrar', {
-      duration: DURACION_MS[tipo],
+      duration: DURACION_MS,
       panelClass: ['jnj-aviso', `jnj-aviso-${tipo}`],
       horizontalPosition: 'end',
-      verticalPosition: 'top',
+      verticalPosition: 'bottom',
       politeness: tipo === 'error' ? 'assertive' : 'polite',
     });
   }

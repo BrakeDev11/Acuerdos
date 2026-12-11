@@ -1,65 +1,62 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { APP_CONFIG } from '@/app/core/config/app-config.token';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { DocumentRequest } from '@/app/core/models/documento.model';
+import { esperar, prepararHttp } from '@/testing/http-testing.util';
 import { DocumentosService } from './documentos.service';
+
+const SOLICITUD: DocumentRequest = {
+  documentType: 'REPORT',
+  number: '026-2026-DSN/JNJ',
+  issueDate: '2026-11-28',
+  call: null,
+  reference: null,
+  subject: 'Prueba',
+  fileId: null,
+  points: [{ id: null, topicId: 't1', description: 'Punto', observations: null }],
+  updatedAt: null,
+};
 
 describe('DocumentosService', () => {
   let service: DocumentosService;
   let http: HttpTestingController;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: APP_CONFIG, useValue: { apiUrl: '/api' } },
-      ],
-    });
-    service = TestBed.inject(DocumentosService);
-    http = TestBed.inject(HttpTestingController);
-  });
-
+  beforeEach(() => ({ service, http } = prepararHttp(DocumentosService)));
   afterEach(() => http.verify());
 
   it('lista sin parámetros cuando no hay filtros', () => {
-    service.listar({ periodo: null, avance: 'TODOS', q: '  ' }).subscribe();
-
-    http.expectOne('/api/documentos').flush([]);
+    service.listar({ period: null, progress: 'ALL', q: '  ' }).subscribe();
+    esperar(http, '/api/documents', 'GET', undefined, []);
   });
 
   it('envía período, avance y búsqueda', () => {
-    service.listar({ periodo: 2026, avance: 'PENDIENTES', q: ' 026 ' }).subscribe();
-
-    http.expectOne('/api/documentos?periodo=2026&avance=PENDIENTES&q=026').flush([]);
+    service.listar({ period: 2026, progress: 'PENDING', q: ' 026 ' }).subscribe();
+    esperar(http, '/api/documents?period=2026&progress=PENDING&q=026', 'GET', undefined, []);
   });
 
-  it('crea, edita y elimina con el método correcto', () => {
-    const solicitud = {
-      tipoDocumento: 'INFORME' as const,
-      numero: '026-2026-DSN/JNJ',
-      fechaEmision: '2026-11-28',
-      asunto: 'Prueba',
-      puntos: [{ materiaId: 1, descripcion: 'Punto' }],
-    };
-    service.crear(solicitud).subscribe();
-    service.actualizar(7, solicitud).subscribe();
-    service.eliminar(7).subscribe();
+  it('obtiene, crea, edita y elimina con el método correcto', () => {
+    service.obtener('d7').subscribe();
+    esperar(http, '/api/documents/d7', 'GET');
 
-    const alta = http.expectOne('/api/documentos');
-    const cambios = http.match('/api/documentos/7');
+    service.crear(SOLICITUD).subscribe();
+    esperar(http, '/api/documents', 'POST', SOLICITUD);
 
-    expect(alta.request.method).toBe('POST');
-    expect(alta.request.body).toEqual(solicitud);
-    expect(cambios.map((p) => p.request.method)).toEqual(['PUT', 'DELETE']);
-    [alta, ...cambios].forEach((p) => p.flush(null));
+    service.actualizar('d7', SOLICITUD).subscribe();
+    esperar(http, '/api/documents/d7', 'PUT', SOLICITUD);
+
+    service.eliminar('d7').subscribe();
+    esperar(http, '/api/documents/d7', 'DELETE');
   });
 
-  it('el ADMIN elimina con dependencias enviando forzar=true', () => {
-    service.eliminar(7, true).subscribe();
+  it('el ADMIN fuerza la edición o eliminación con dependencias enviando force=true', () => {
+    service.actualizar('d7', SOLICITUD, true).subscribe();
+    esperar(http, '/api/documents/d7?force=true', 'PUT', SOLICITUD);
 
-    const peticion = http.expectOne('/api/documentos/7?forzar=true');
-    expect(peticion.request.method).toBe('DELETE');
-    peticion.flush(null);
+    service.eliminar('d7', true).subscribe();
+    esperar(http, '/api/documents/d7?force=true', 'DELETE');
+  });
+
+  it('agrega un punto a un documento existente', () => {
+    const punto = SOLICITUD.points[0]!;
+    service.agregarPunto('d7', punto).subscribe();
+    esperar(http, '/api/documents/d7/points', 'POST', punto);
   });
 });

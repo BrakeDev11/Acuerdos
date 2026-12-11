@@ -1,8 +1,0 @@
-# Estándar OTIGD-JNJ-EST-ARQ-V1.0 §6.1: UTF-8 con fin de línea LF
-* text=auto eol=lf
-
-*.png binary
-*.jpg binary
-*.ico binary
-*.woff2 binary
-*.pdf binary

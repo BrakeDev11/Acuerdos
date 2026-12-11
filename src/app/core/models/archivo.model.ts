@@ -1,16 +1,16 @@
 /**
- * PDF almacenado en el servidor: `ArchivoDto` del backend. Lo devuelve `POST /archivos` y viene
- * dentro de documentos, sesiones, remisiones, memorandos y ejecuciones.
+ * PDF almacenado en el servidor (`FileDto`). Lo devuelve `POST /files` y viene dentro de
+ * documentos, sesiones, remisiones, memorandos y ejecuciones.
  */
-export type Archivo = {
-  id: number;
-  nombreOriginal: string;
-  tamanoBytes: number;
-  mimeType?: string;
-  creadoEn?: string;
+export type FileInfo = {
+  id: string;
+  originalName: string;
+  sizeBytes: number;
+  mimeType?: string | null;
+  createdAt?: string | null;
 };
 
 /** Avance de una subida de PDF. */
-export type SubidaArchivo =
-  | { estado: 'subiendo'; progreso: number }
-  | { estado: 'completa'; archivo: Archivo };
+export type FileUpload =
+  | { state: 'uploading'; progress: number }
+  | { state: 'done'; file: FileInfo };
