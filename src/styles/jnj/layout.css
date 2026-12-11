@@ -104,6 +104,13 @@
     font-weight: 600;
   }
 
+  /* Sección siguiente (Mantenimiento): línea y aire para distinguirla de la anterior */
+  .jnj-menu-grupo-separado {
+    margin-top: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--jnj-borde);
+  }
+
   .jnj-menu-item {
     display: flex;
     align-items: center;
@@ -174,6 +181,8 @@
     color: var(--jnj-texto-2);
     font-size: 0.8125rem;
     text-align: left;
+    /* Tailwind deja los <button> con cursor de flecha ("Cerrar sesión" es un botón) */
+    cursor: pointer;
   }
 
   .jnj-menu-pie-item:hover {
@@ -318,6 +327,47 @@
     border-bottom-color: var(--jnj-azul);
     background-color: var(--jnj-superficie);
     color: var(--jnj-azul-oscuro);
+  }
+
+  /* Subpestañas en cápsula (Mantenimiento: Administración y Gestión de accesos) */
+  .jnj-subpestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-self: flex-start;
+    padding: 0.25rem;
+    border: 1px solid var(--jnj-borde);
+    border-radius: 9999px;
+    background-color: var(--jnj-superficie-2);
+  }
+
+  .jnj-subpestana {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    color: var(--jnj-texto-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
+
+  .jnj-subpestana:hover {
+    color: var(--jnj-texto);
+  }
+
+  .jnj-subpestana-activa {
+    background-color: var(--jnj-superficie);
+    box-shadow: var(--jnj-sombra);
+    color: var(--jnj-azul-oscuro);
+  }
+
+  .scheme-dark .jnj-subpestana-activa {
+    color: var(--jnj-texto);
   }
 
   .jnj-pestanas-cuerpo {

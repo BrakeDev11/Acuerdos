@@ -14,48 +14,49 @@ export type NavigationItem = {
   route: string;
   /** Contador a la derecha; sin él no se muestra cifra. */
   contador?: ContadorMenu;
-  /** Permiso necesario para ver la opción; sin él se muestra a todos los roles. */
-  permiso?: Permission;
 };
 
-/** Menú del módulo, en el orden y con los textos del prototipo aprobado. */
-export const NAVIGATION: readonly NavigationItem[] = [
+/** Sección del menú lateral, con su título e ícono (p. ej. "Acuerdos CPSN"). */
+export type NavigationGroup = {
+  id: string;
+  label: string;
+  /** Ícono de lucide junto al título. */
+  icon: string;
+  /** Permiso necesario para ver la sección; sin él se muestra a todos los roles. */
+  permiso?: Permission;
+  items: readonly NavigationItem[];
+};
+
+/**
+ * Menú del módulo. "Acuerdos CPSN" sigue el orden y los textos del prototipo aprobado;
+ * "Mantenimiento" (solo ADMIN) separa la configuración del sistema del flujo de los acuerdos.
+ */
+export const NAVIGATION: readonly NavigationGroup[] = [
   {
-    id: 'seguimiento',
-    label: 'SEGUIMIENTO ACUERDOS',
-    route: '/seguimiento',
+    id: 'acuerdos',
+    label: 'Acuerdos CPSN',
+    icon: 'scale',
+    items: [
+      { id: 'seguimiento', label: 'SEGUIMIENTO ACUERDOS', route: '/seguimiento' },
+      {
+        id: 'documentos',
+        label: 'DOCUMENTOS DSN',
+        route: '/documentos',
+        contador: 'pendientesDocumentos',
+      },
+      { id: 'sesiones-cpsn', label: 'SESIONES CPSN', route: '/sesiones-cpsn' },
+      { id: 'sesiones-pleno', label: 'SESIONES PLENO', route: '/sesiones-pleno' },
+      { id: 'repositorio', label: 'REPOSITORIO DSN', route: '/repositorio' },
+    ],
   },
   {
-    id: 'documentos',
-    label: 'DOCUMENTOS DSN',
-    route: '/documentos',
-    contador: 'pendientesDocumentos',
-  },
-  {
-    id: 'sesiones-cpsn',
-    label: 'SESIONES CPSN',
-    route: '/sesiones-cpsn',
-  },
-  {
-    id: 'sesiones-pleno',
-    label: 'SESIONES PLENO',
-    route: '/sesiones-pleno',
-  },
-  {
-    id: 'repositorio',
-    label: 'REPOSITORIO DSN',
-    route: '/repositorio',
-  },
-  {
-    id: 'administracion',
-    label: 'ADMINISTRACIÓN',
-    route: '/administracion',
+    id: 'mantenimiento',
+    label: 'Mantenimiento',
+    icon: 'wrench',
     permiso: 'canAdminister',
-  },
-  {
-    id: 'accesos',
-    label: 'GESTIÓN DE ACCESOS',
-    route: '/accesos',
-    permiso: 'canAdminister',
+    items: [
+      { id: 'administracion', label: 'ADMINISTRACIÓN', route: '/mantenimiento/administracion' },
+      { id: 'accesos', label: 'GESTIÓN DE ACCESOS', route: '/mantenimiento/accesos' },
+    ],
   },
 ];

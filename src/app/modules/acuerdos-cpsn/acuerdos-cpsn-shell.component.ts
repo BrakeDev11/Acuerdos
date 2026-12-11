@@ -51,18 +51,8 @@ const PESTANAS: readonly Pestana[] = [
   { ruta: '/sesiones-cpsn', etiqueta: 'Sesiones CPSN', icono: 'users-round' },
   { ruta: '/sesiones-pleno', etiqueta: 'Sesiones Pleno', icono: 'landmark' },
   { ruta: '/repositorio', etiqueta: 'Repositorio DSN', icono: 'folder-open' },
-  {
-    ruta: '/administracion',
-    etiqueta: 'Administración',
-    icono: 'shield-check',
-    permiso: 'canAdminister',
-  },
-  {
-    ruta: '/accesos',
-    etiqueta: 'Gestión de Accesos',
-    icono: 'user-cog',
-    permiso: 'canAdminister',
-  },
+  // Agrupa Administración y Gestión de accesos (mantenimiento del sistema).
+  { ruta: '/mantenimiento', etiqueta: 'Mantenimiento', icono: 'wrench', permiso: 'canAdminister' },
 ];
 
 /**
@@ -161,7 +151,7 @@ export default class AcuerdosCpsnShellComponent {
 
   protected readonly tarjetas = TARJETAS;
   private readonly auth = inject(AuthService);
-  /** Pestañas visibles; Administración y Gestión de accesos solo para el rol ADMIN. */
+  /** Pestañas visibles; Mantenimiento solo para el rol ADMIN. */
   protected readonly pestanas = computed(() =>
     PESTANAS.filter((p) => !p.permiso || this.auth.tienePermiso(p.permiso))
   );

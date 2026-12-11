@@ -36,18 +36,28 @@ const routes: Routes = [
         title: 'Repositorio DSN | Acuerdos CPSN',
         loadComponent: () => import('./repository/repositorio.component'),
       },
+      // Mantenimiento del sistema (solo ADMIN): fuera del flujo de los acuerdos.
       {
-        path: 'administracion',
-        title: 'Administración | Acuerdos CPSN',
+        path: 'mantenimiento',
         canActivate: [permisoGuard('canAdminister')],
-        loadComponent: () => import('./admin/administracion.component'),
+        loadComponent: () => import('./maintenance/mantenimiento.component'),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'administracion' },
+          {
+            path: 'administracion',
+            title: 'Administración | Acuerdos CPSN',
+            loadComponent: () => import('./admin/administracion.component'),
+          },
+          {
+            path: 'accesos',
+            title: 'Gestión de accesos | Acuerdos CPSN',
+            loadComponent: () => import('./access/accesos.component'),
+          },
+        ],
       },
-      {
-        path: 'accesos',
-        title: 'Gestión de accesos | Acuerdos CPSN',
-        canActivate: [permisoGuard('canAdminister')],
-        loadComponent: () => import('./access/accesos.component'),
-      },
+      // Direcciones anteriores (enlaces guardados).
+      { path: 'administracion', redirectTo: 'mantenimiento/administracion' },
+      { path: 'accesos', redirectTo: 'mantenimiento/accesos' },
     ],
   },
 ];

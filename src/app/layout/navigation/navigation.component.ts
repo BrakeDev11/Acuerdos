@@ -6,8 +6,8 @@ import { PanelAcuerdosStore } from '@/app/modules/acuerdos-cpsn/data-access/pane
 import { ContadorMenu, NAVIGATION } from './navigation.data';
 
 /**
- * Menú lateral del prototipo: grupo "Acuerdos CPSN" con sus opciones (solo "Documentos DSN"
- * lleva contador: puntos pendientes de votación), y al pie
+ * Menú lateral del prototipo: sección "Acuerdos CPSN" con sus opciones (solo "Documentos DSN"
+ * lleva contador: puntos pendientes de votación), sección "Mantenimiento" (solo ADMIN), y al pie
  * "Cambiar contraseña" y "Cerrar sesión" (los resuelve Keycloak).
  */
 @Component({
@@ -20,45 +20,50 @@ import { ContadorMenu, NAVIGATION } from './navigation.data';
       class="overflow-y-auto px-3"
       aria-label="Menú del módulo"
     >
-      <div class="jnj-menu-grupo">
-        <span class="flex items-center gap-2.5">
-          <mat-icon
-            class="jnj-menu-icono size-4"
-            svgIcon="scale"
-          />
-          Acuerdos CPSN
-        </span>
-        <mat-icon
-          class="size-3.5 text-slate-400"
-          svgIcon="chevron-down"
-        />
-      </div>
-      <ul class="flex flex-col gap-0.5">
-        @for (item of items(); track item.id) {
-          <li>
-            <a
-              class="jnj-menu-item"
-              routerLinkActive="jnj-menu-item-activo"
-              ariaCurrentWhenActive="page"
-              [routerLink]="item.route"
-              (click)="navigated.emit()"
-            >
-              <span>{{ item.label }}</span>
-              @if (item.contador) {
-                @let cifra = contadores()[item.contador];
-                @if (cifra !== null) {
-                  <span
-                    class="jnj-menu-contador"
-                    data-tono="AMBAR"
-                  >
-                    {{ cifra }}
-                  </span>
+      @for (grupo of grupos(); track grupo.id; let primero = $first) {
+        <div
+          class="jnj-menu-grupo"
+          [class.jnj-menu-grupo-separado]="!primero"
+          [id]="'menu-' + grupo.id"
+        >
+          <span class="flex items-center gap-2.5">
+            <mat-icon
+              class="jnj-menu-icono size-4"
+              [svgIcon]="grupo.icon"
+            />
+            {{ grupo.label }}
+          </span>
+        </div>
+        <ul
+          class="flex flex-col gap-0.5"
+          [attr.aria-labelledby]="'menu-' + grupo.id"
+        >
+          @for (item of grupo.items; track item.id) {
+            <li>
+              <a
+                class="jnj-menu-item"
+                routerLinkActive="jnj-menu-item-activo"
+                ariaCurrentWhenActive="page"
+                [routerLink]="item.route"
+                (click)="navigated.emit()"
+              >
+                <span>{{ item.label }}</span>
+                @if (item.contador) {
+                  @let cifra = contadores()[item.contador];
+                  @if (cifra !== null) {
+                    <span
+                      class="jnj-menu-contador"
+                      data-tono="AMBAR"
+                    >
+                      {{ cifra }}
+                    </span>
+                  }
                 }
-              }
-            </a>
-          </li>
-        }
-      </ul>
+              </a>
+            </li>
+          }
+        </ul>
+      }
     </nav>
 
     <div class="jnj-menu-pie">
@@ -93,9 +98,9 @@ export class NavigationComponent {
   protected readonly auth = inject(AuthService);
   private readonly panel = inject(PanelAcuerdosStore);
 
-  /** Opciones visibles; Administración y Gestión de accesos solo para el rol ADMIN. */
-  protected readonly items = computed(() =>
-    NAVIGATION.filter((item) => !item.permiso || this.auth.tienePermiso(item.permiso))
+  /** Secciones visibles; Mantenimiento solo para el rol ADMIN. */
+  protected readonly grupos = computed(() =>
+    NAVIGATION.filter((grupo) => !grupo.permiso || this.auth.tienePermiso(grupo.permiso))
   );
 
   /** Cifras del menú; `null` mientras cargan o si la consulta falló (no se muestra la cápsula). */

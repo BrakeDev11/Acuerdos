@@ -58,6 +58,7 @@ src/app/
     ├── data-access/         servicios HTTP y store del panel (KPIs, filtros, refresco)
     ├── documents/ cpsn-sessions/ plenary-sessions/ execution/
     ├── tracking/            matriz de seguimiento y traza del punto
+    ├── maintenance/         pestaña Mantenimiento (solo ADMIN): agrupa admin/ y access/
     ├── access/              gestión de accesos (roles de los usuarios de Keycloak)
     ├── trash/               papelera de sesiones (ver y restaurar)
     ├── repository/ admin/ no-access/
