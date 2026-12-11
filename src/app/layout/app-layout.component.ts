@@ -45,21 +45,25 @@ import { UserMenuComponent } from './user-menu/user-menu.component';
           aria-hidden="true"
         ></span>
 
+        <!-- Logo oficial: texto oscuro en el tema claro y texto blanco en el oscuro -->
         <div
-          class="flex items-center gap-2.5 select-none"
+          class="flex items-center select-none"
           title="Junta Nacional de Justicia - República del Perú"
         >
           <img
-            class="jnj-logo"
-            src="images/escudo-jnj.svg"
-            alt=""
-            width="40"
-            height="40"
+            class="jnj-logo dark:hidden"
+            src="images/logo-jnj.webp"
+            alt="Junta Nacional de Justicia"
+            width="862"
+            height="263"
           />
-          <p class="jnj-logo-texto">
-            Junta Nacional<br />
-            de Justicia
-          </p>
+          <img
+            class="jnj-logo hidden dark:block"
+            src="images/logo-jnj-blanco.png"
+            alt="Junta Nacional de Justicia"
+            width="577"
+            height="176"
+          />
         </div>
       </div>
 

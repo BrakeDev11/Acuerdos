@@ -38,33 +38,17 @@
     background-color: var(--jnj-borde);
   }
 
-  /* Escudo del prototipo (public/images/escudo-jnj.svg) */
+  /* Logo oficial (public/images/logo-jnj.webp y logo-jnj-blanco.png): escudo y texto */
   .jnj-logo {
     flex: none;
-    width: 2.25rem;
+    width: auto;
     height: 2.25rem;
     object-fit: contain;
   }
 
   @media (min-width: 640px) {
     .jnj-logo {
-      width: 2.5rem;
       height: 2.5rem;
-    }
-  }
-
-  .jnj-logo-texto {
-    color: var(--jnj-texto);
-    font-family: Merriweather, Georgia, 'Times New Roman', serif;
-    font-size: 0.875rem;
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-  }
-
-  @media (min-width: 640px) {
-    .jnj-logo-texto {
-      font-size: 1.0625rem;
     }
   }
 
